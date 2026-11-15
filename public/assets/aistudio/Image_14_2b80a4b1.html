@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-error-container": "#93000a",
+                    "surface-container-highest": "#ffdad2",
+                    "inverse-on-surface": "#ffede9",
+                    "primary-fixed-dim": "#ffb2bf",
+                    "secondary-fixed-dim": "#e7bdb1",
+                    "secondary-container": "#fed3c7",
+                    "error-container": "#ffdad6",
+                    "on-surface": "#2b1611",
+                    "outline": "#827473",
+                    "primary": "#8b4b58",
+                    "on-background": "#2b1611",
+                    "tertiary-fixed-dim": "#cdc6b8",
+                    "on-secondary-fixed-variant": "#5d4037",
+                    "on-secondary-container": "#795950",
+                    "on-primary": "#ffffff",
+                    "on-tertiary-fixed-variant": "#4b463c",
+                    "on-secondary-fixed": "#2c160e",
+                    "inverse-primary": "#ffb2bf",
+                    "background": "#fff8f6",
+                    "on-tertiary-fixed": "#1e1b13",
+                    "surface-container-low": "#fff0ed",
+                    "on-secondary": "#ffffff",
+                    "tertiary": "#635e53",
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary-container": "#d4cdbf",
+                    "surface-container-high": "#ffe2db",
+                    "on-primary-container": "#834451",
+                    "surface-tint": "#8b4b58",
+                    "on-surface-variant": "#504444",
+                    "on-primary-fixed-variant": "#6f3441",
+                    "surface": "#fff8f6",
+                    "primary-container": "#ffbdc8",
+                    "on-error": "#ffffff",
+                    "on-tertiary-container": "#5b574c",
+                    "surface-variant": "#ffdad2",
+                    "on-tertiary": "#ffffff",
+                    "secondary-fixed": "#ffdbd0",
+                    "tertiary-fixed": "#e9e2d3",
+                    "surface-container": "#ffe9e4",
+                    "inverse-surface": "#432a25",
+                    "secondary": "#77574d",
+                    "outline-variant": "#d4c2c2",
+                    "surface-bright": "#fff8f6",
+                    "primary-fixed": "#ffd9de",
+                    "surface-dim": "#f9d1c8",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed": "#390917"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Noto Serif"],
+                    "body": ["Plus Jakarta Sans"],
+                    "label": ["Plus Jakarta Sans"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #fff8f6; color: #2b1611; }
+        .font-serif { font-family: 'Noto Serif', serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="bg-background text-on-surface antialiased">
+<header class="sticky top-0 w-full z-50 bg-white/70 backdrop-blur-xl shadow-[0_12px_32px_rgba(43,22,17,0.06)]">
+<div class="flex justify-between items-center w-full px-8 py-6 max-w-7xl mx-auto">
+<a class="text-2xl font-serif italic text-rose-900" href="#">Sonali Cakes</a>
+<div class="hidden md:flex gap-8">
+<a class="text-stone-500 font-medium hover:text-rose-700 transition-colors duration-400 font-sans text-sm tracking-wide" href="#">Shop Cakes</a>
+<a class="text-stone-500 font-medium hover:text-rose-700 transition-colors duration-400 font-sans text-sm tracking-wide" href="#">Bouquets</a>
+<a class="text-stone-500 font-medium hover:text-rose-700 transition-colors duration-400 font-sans text-sm tracking-wide" href="#">Our Story</a>
+<a class="text-stone-500 font-medium hover:text-rose-700 transition-colors duration-400 font-sans text-sm tracking-wide" href="#">Custom Orders</a>
+</div>
+<div class="flex items-center gap-6">
+<span class="material-symbols-outlined text-rose-900 cursor-pointer" data-icon="shopping_bag">shopping_bag</span>
+<span class="material-symbols-outlined text-rose-900 cursor-pointer" data-icon="person">person</span>
+</div>
+</div>
+</header>
+<main class="max-w-7xl mx-auto px-8 py-12 md:py-20">
+<div class="mb-12">
+<h1 class="font-serif text-5xl tracking-tighter text-on-surface mb-2">Secure Checkout</h1>
+<p class="font-body text-on-surface-variant tracking-wide">Finalize your artisanal selection for an unforgettable celebration.</p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-16">
+<!-- Left Column: Checkout Steps -->
+<div class="lg:col-span-7 space-y-12">
+<!-- Step 1: Shipping Details -->
+<section class="space-y-6">
+<div class="flex items-center gap-4 mb-8">
+<span class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-serif text-xl">1</span>
+<h2 class="font-serif text-2xl text-on-surface">Shipping Information</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="space-y-2">
+<label class="font-label text-xs uppercase tracking-widest text-on-surface-variant">First Name</label>
+<input class="w-full bg-surface-container-lowest border-none border-b-2 border-outline-variant/30 focus:ring-0 focus:border-primary transition-all p-3 rounded-lg" placeholder="Isabella" type="text"/>
+</div>
+<div class="space-y-2">
+<label class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Last Name</label>
+<input class="w-full bg-surface-container-lowest border-none border-b-2 border-outline-variant/30 focus:ring-0 focus:border-primary transition-all p-3 rounded-lg" placeholder="Rossi" type="text"/>
+</div>
+<div class="md:col-span-2 space-y-2">
+<label class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Address</label>
+<input class="w-full bg-surface-container-lowest border-none border-b-2 border-outline-variant/30 focus:ring-0 focus:border-primary transition-all p-3 rounded-lg" placeholder="123 Artisan Way, Suite 400" type="text"/>
+</div>
+<div class="space-y-2">
+<label class="font-label text-xs uppercase tracking-widest text-on-surface-variant">City</label>
+<input class="w-full bg-surface-container-lowest border-none border-b-2 border-outline-variant/30 focus:ring-0 focus:border-primary transition-all p-3 rounded-lg" placeholder="New York" type="text"/>
+</div>
+<div class="space-y-2">
+<label class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Postal Code</label>
+<input class="w-full bg-surface-container-lowest border-none border-b-2 border-outline-variant/30 focus:ring-0 focus:border-primary transition-all p-3 rounded-lg" placeholder="10001" type="text"/>
+</div>
+</div>
+</section>
+<!-- Step 2: Delivery Date & Time (CRITICAL) -->
+<section class="space-y-6 pt-8">
+<div class="flex items-center gap-4 mb-8">
+<span class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-serif text-xl">2</span>
+<h2 class="font-serif text-2xl text-on-surface">Delivery Scheduling</h2>
+</div>
+<div class="bg-surface-container-low p-8 rounded-2xl space-y-8">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="space-y-4">
+<label class="font-label text-xs uppercase tracking-widest text-on-surface-variant block">Preferred Delivery Date</label>
+<div class="relative">
+<input class="w-full bg-surface-container-lowest border-none p-4 rounded-xl shadow-sm focus:ring-2 focus:ring-primary/20 transition-all font-body" type="date"/>
+<p class="mt-2 text-xs text-secondary italic">Note: All cakes require a 48-hour preparation window.</p>
+</div>
+</div>
+<div class="space-y-4">
+<label class="font-label text-xs uppercase tracking-widest text-on-surface-variant block">Delivery Time Window</label>
+<div class="grid grid-cols-2 gap-3">
+<button class="py-3 px-4 rounded-xl border-2 border-primary bg-primary-container/20 text-on-primary-container font-medium text-sm transition-all">
+                                        Morning (9am - 12pm)
+                                    </button>
+<button class="py-3 px-4 rounded-xl border-2 border-transparent bg-surface-container-lowest text-on-surface-variant font-medium text-sm hover:border-outline-variant transition-all">
+                                        Afternoon (1pm - 5pm)
+                                    </button>
+</div>
+</div>
+</div>
+<div class="space-y-2">
+<label class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Special Handling Instructions</label>
+<textarea class="w-full bg-surface-container-lowest border-none border-b-2 border-outline-variant/30 focus:ring-0 focus:border-primary transition-all p-4 rounded-xl" placeholder="Gate access codes or specific door instructions..." rows="3"></textarea>
+</div>
+</div>
+</section>
+<!-- Step 3: Payment -->
+<section class="space-y-6 pt-8">
+<div class="flex items-center gap-4 mb-8">
+<span class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-serif text-xl">3</span>
+<h2 class="font-serif text-2xl text-on-surface">Payment Method</h2>
+</div>
+<div class="space-y-4">
+<div class="flex items-center p-6 rounded-2xl bg-surface-container-lowest shadow-sm border-2 border-primary cursor-default group">
+<div class="w-6 h-6 rounded-full border-2 border-primary mr-4 flex items-center justify-center">
+<div class="w-3 h-3 rounded-full bg-primary"></div>
+</div>
+<div class="flex-grow">
+<p class="font-medium text-on-surface">Cash on Delivery</p>
+<p class="text-xs text-on-surface-variant">Pay with cash upon arrival of your artisanal treats.</p>
+</div>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-stone-400" data-icon="payments">payments</span>
+</div>
+</div>
+<div class="p-6 rounded-2xl bg-surface-container-low/50">
+<p class="text-sm text-on-surface-variant leading-relaxed italic">Please ensure someone is available at the delivery address to receive the order and provide payment. Exact change is appreciated.</p>
+</div>
+</div>
+</section>
+<button class="w-full bg-primary text-on-primary py-6 rounded-2xl font-body font-bold text-lg shadow-[0_12px_32px_rgba(139,75,88,0.2)] hover:scale-[1.01] active:scale-[0.99] transition-all">
+                    Confirm Order &amp; Pay $142.00
+                </button>
+</div>
+<!-- Right Column: Order Summary -->
+<aside class="lg:col-span-5">
+<div class="sticky top-32 space-y-8">
+<div class="bg-surface-container-lowest p-10 rounded-[2.5rem] shadow-[0_20px_48px_rgba(43,22,17,0.04)] relative overflow-hidden">
+<!-- Decorative flourish -->
+<div class="absolute -top-12 -right-12 w-32 h-32 bg-primary/5 rounded-full"></div>
+<h3 class="font-serif text-2xl text-on-surface mb-8">Order Summary</h3>
+<div class="space-y-8 mb-10">
+<!-- Item 1 -->
+<div class="flex gap-6 group">
+<div class="relative w-24 h-24 shrink-0 overflow-hidden rounded-2xl">
+<img alt="Artisanal Cake" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="Close-up of a three-tier vintage white cream cake with delicate piped sugar work and fresh blush roses on top" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAU-HGLjP5PyGqc1Gy6Xo-7PtKUK7dC-E49X9i9hez8a2xN-WvhbIOxTypmpONxl_jZeJjO6h5DM-DrMNkwTSsn3Kr7Kilhk92o3j8jQZU5iYEwrPqLFrjDGSOR_8lO-vdsBKE_l5KLvp8AL6TqGy3ww1zhJQCaCT_HqyhkL5StbLH_niM9G_Jfp1kNM6wWYJXeza2zYo8y0h890SzEeylX2GRMy3MBG4gj0sZsi1Nr3zEpc1C5vHkBwXPJuJlhA11h35YEYKwmoS0"/>
+</div>
+<div class="flex flex-col justify-center">
+<h4 class="font-serif text-lg text-on-surface">Midnight Truffle Ganache</h4>
+<p class="text-xs text-on-surface-variant font-medium uppercase tracking-wider mb-1">8" Heart Shape • Serves 12</p>
+<p class="font-body font-bold text-primary">$85.00</p>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="flex gap-6 group">
+<div class="relative w-24 h-24 shrink-0 overflow-hidden rounded-2xl">
+<img alt="Floral Bouquet" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="Elegant bouquet of pale pink peonies, white ranunculus, and eucalyptus leaves wrapped in textured cream parchment paper" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC2p05wXae8n9Uz20_AAFWRigGGufAlnOxIc8lb_bOZ3s_cCeAcaK3tH8VL2Ix0zk8YY9nEdZnOhIey9N8dzQLqHnT0qRvp7eLWDpedR_Yn_R114a3cp1WmHDHkF7EIKcQBjncbSFp8vwVt-cTSSckT0MH7kJfMBPo-yhD1d_yyVOeXDzifiMXIqSpP5Om7NFChyBPkYVUop3qsV8qoGZdUmYFP4lMc647S4NsvhnEFpxvHdcpe4dfsW3r6KT1L6DGBDLuIhjAxZU4"/>
+</div>
+<div class="flex flex-col justify-center">
+<h4 class="font-serif text-lg text-on-surface">Whimsical Meadow Bouquet</h4>
+<p class="text-xs text-on-surface-variant font-medium uppercase tracking-wider mb-1">Premium Seasonal Selection</p>
+<p class="font-body font-bold text-primary">$45.00</p>
+</div>
+</div>
+</div>
+<!-- Price Tally -->
+<div class="space-y-4 pt-8 border-t border-outline-variant/20">
+<div class="flex justify-between items-center text-sm">
+<span class="text-on-surface-variant uppercase tracking-widest text-[10px] font-bold">Subtotal</span>
+<span class="font-medium">$130.00</span>
+</div>
+<div class="flex justify-between items-center text-sm">
+<span class="text-on-surface-variant uppercase tracking-widest text-[10px] font-bold">Priority Delivery</span>
+<span class="font-medium">$12.00</span>
+</div>
+<div class="flex justify-between items-center pt-4">
+<span class="font-serif text-2xl text-on-surface">Total</span>
+<span class="font-serif text-3xl text-primary">$142.00</span>
+</div>
+</div>
+</div>
+<!-- Trust Signals -->
+<div class="flex flex-col items-center justify-center space-y-4 px-6 text-center">
+<div class="flex items-center gap-2 text-secondary">
+<span class="material-symbols-outlined text-lg" data-icon="verified" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label text-[10px] uppercase tracking-widest font-bold">Freshness Guarantee</span>
+</div>
+<p class="text-[11px] text-on-surface-variant max-w-[240px] leading-relaxed">
+                            Every Sonali Cake is baked to order within 6 hours of your delivery window to ensure peak artisanal quality.
+                        </p>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<footer class="bg-stone-100 w-full rounded-t-[4rem] mt-20">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12 px-12 py-20 max-w-7xl mx-auto">
+<div>
+<p class="font-serif italic text-2xl mb-4 text-rose-950">Sonali Cakes</p>
+<p class="font-sans text-xs uppercase tracking-widest leading-loose text-stone-600">
+                    Artisanal Confections &amp; Floral Design.<br/>
+                    Crafted with love in New York City.
+                </p>
+</div>
+<div class="flex flex-col gap-4">
+<h5 class="font-sans text-[10px] uppercase tracking-[0.2em] font-bold text-stone-400 mb-2">Concierge</h5>
+<a class="text-stone-600 hover:text-rose-800 transition-all font-sans text-xs uppercase tracking-widest" href="#">Contact</a>
+<a class="text-stone-600 hover:text-rose-800 transition-all font-sans text-xs uppercase tracking-widest" href="#">Shipping Policy</a>
+<a class="text-stone-600 hover:text-rose-800 transition-all font-sans text-xs uppercase tracking-widest" href="#">Privacy</a>
+</div>
+<div class="flex flex-col gap-4">
+<h5 class="font-sans text-[10px] uppercase tracking-[0.2em] font-bold text-stone-400 mb-2">Follow Us</h5>
+<a class="text-stone-600 hover:text-rose-800 transition-all font-sans text-xs uppercase tracking-widest" href="#">Instagram</a>
+<a class="text-stone-600 hover:text-rose-800 transition-all font-sans text-xs uppercase tracking-widest" href="#">Facebook</a>
+</div>
+</div>
+<div class="w-full text-center pb-12">
+<p class="font-sans text-[10px] uppercase tracking-widest text-stone-400">© 2024 Sonali Cakes. All Rights Reserved.</p>
+</div>
+</footer>
+</body></html>

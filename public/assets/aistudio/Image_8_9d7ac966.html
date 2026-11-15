@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-error-container": "#93000a",
+                    "surface-container-highest": "#ffdad2",
+                    "inverse-on-surface": "#ffede9",
+                    "primary-fixed-dim": "#ffb2bf",
+                    "secondary-fixed-dim": "#e7bdb1",
+                    "secondary-container": "#fed3c7",
+                    "error-container": "#ffdad6",
+                    "on-surface": "#2b1611",
+                    "outline": "#827473",
+                    "primary": "#8b4b58",
+                    "on-background": "#2b1611",
+                    "tertiary-fixed-dim": "#cdc6b8",
+                    "on-secondary-fixed-variant": "#5d4037",
+                    "on-secondary-container": "#795950",
+                    "on-primary": "#ffffff",
+                    "on-tertiary-fixed-variant": "#4b463c",
+                    "on-secondary-fixed": "#2c160e",
+                    "inverse-primary": "#ffb2bf",
+                    "background": "#fff8f6",
+                    "on-tertiary-fixed": "#1e1b13",
+                    "surface-container-low": "#fff0ed",
+                    "on-secondary": "#ffffff",
+                    "tertiary": "#635e53",
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary-container": "#d4cdbf",
+                    "surface-container-high": "#ffe2db",
+                    "on-primary-container": "#834451",
+                    "surface-tint": "#8b4b58",
+                    "on-surface-variant": "#504444",
+                    "on-primary-fixed-variant": "#6f3441",
+                    "surface": "#fff8f6",
+                    "primary-container": "#ffbdc8",
+                    "on-error": "#ffffff",
+                    "on-tertiary-container": "#5b574c",
+                    "surface-variant": "#ffdad2",
+                    "on-tertiary": "#ffffff",
+                    "secondary-fixed": "#ffdbd0",
+                    "tertiary-fixed": "#e9e2d3",
+                    "surface-container": "#ffe9e4",
+                    "inverse-surface": "#432a25",
+                    "secondary": "#77574d",
+                    "outline-variant": "#d4c2c2",
+                    "surface-bright": "#fff8f6",
+                    "primary-fixed": "#ffd9de",
+                    "surface-dim": "#f9d1c8",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed": "#390917"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Noto Serif"],
+                    "body": ["Plus Jakarta Sans"],
+                    "label": ["Plus Jakarta Sans"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #fff8f6; color: #2b1611; }
+        .font-serif { font-family: 'Noto Serif', serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar (Large - Shell Visibility) -->
+<header class="sticky top-0 w-full z-50 bg-white/70 dark:bg-stone-950/70 backdrop-blur-xl shadow-[0_12px_32px_rgba(43,22,17,0.06)]">
+<div class="flex justify-between items-center w-full px-6 py-5 max-w-7xl mx-auto">
+<h1 class="text-2xl font-serif italic text-rose-900 dark:text-rose-50 tracking-tighter">Sonali Cakes</h1>
+<div class="flex items-center gap-4 text-rose-900">
+<button class="p-2 transition-all active:scale-90"><span class="material-symbols-outlined" data-icon="search">search</span></button>
+<button class="p-2 transition-all active:scale-90"><span class="material-symbols-outlined" data-icon="shopping_bag">shopping_bag</span></button>
+</div>
+</div>
+</header>
+<main class="pb-32">
+<!-- Hero Section -->
+<section class="relative px-6 pt-8 pb-12 overflow-hidden">
+<div class="absolute top-0 right-0 -mr-20 -mt-10 w-64 h-64 bg-primary-container/30 rounded-full blur-3xl"></div>
+<div class="relative z-10 flex flex-col gap-6">
+<span class="font-label text-xs uppercase tracking-widest text-primary font-bold">Artisanal Bakery</span>
+<h2 class="font-serif text-5xl leading-[1.1] tracking-tighter text-on-surface">Indulgence <br/><span class="italic text-primary">Redefined.</span></h2>
+<p class="font-body text-on-surface-variant leading-relaxed max-w-[85%]">Bespoke floral cakes and botanical-infused confections crafted for your most cherished moments.</p>
+<div class="flex gap-4">
+<button class="bg-primary text-on-primary px-8 py-4 rounded-xl font-semibold transition-all active:scale-95 shadow-lg shadow-primary/20">Shop Now</button>
+</div>
+</div>
+<div class="mt-12 relative">
+<div class="aspect-[4/5] w-full rounded-[2rem] overflow-hidden shadow-2xl relative">
+<img alt="Elegant tiered cake with fresh roses" class="w-full h-full object-cover" data-alt="Stunning three-tiered white artisanal cake decorated with delicate fresh pink roses and gold leaf accents on a marble pedestal" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZK0zhuUJITAR0MGZNld_2VcRUkrXzHBYU31Ut00VaL48_byYEk6dhsNVi0qIdFrZOEKi83rU9UlQ0QIaFiH-tsZIvBu2pOiTUkxtWyJB5X6EVSmUGYbM487xdrzlLBBgLRFkHVeC7YfnxwFzU77bJlTtyOapoxeE5-_PvDu144aA97pPrmqm5lvBHFVUqJBcrpjBC1eETsFfhdcb84UDayzCcgt0UILw1SspHiHNiJm2XbWWqTjqiPnbFQKmBaapbpxVEPWOZmxg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+<div class="absolute bottom-6 left-6 right-6 text-white">
+<p class="text-sm font-label uppercase tracking-widest opacity-80 mb-1">Featured Creation</p>
+<h3 class="font-serif text-2xl">The Blush Peony Tier</h3>
+</div>
+</div>
+<!-- Floating Element Overlap -->
+<div class="absolute -bottom-4 -right-2 bg-surface-container-lowest p-4 rounded-2xl shadow-xl flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-tertiary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<div>
+<p class="text-xs font-bold text-on-surface">Top Rated</p>
+<p class="text-[10px] text-on-surface-variant">4.9/5 by 200+ clients</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Categories Horizontal Scroll (Optimized for One-Hand) -->
+<section class="mt-8">
+<div class="px-6 flex justify-between items-end mb-6">
+<h3 class="font-serif text-3xl tracking-tight">Our Gallery</h3>
+<span class="text-primary font-label text-xs uppercase font-bold border-b border-primary/20 pb-1">View All</span>
+</div>
+<div class="flex gap-4 overflow-x-auto px-6 no-scrollbar snap-x">
+<div class="snap-center shrink-0 w-40 flex flex-col gap-3">
+<div class="w-full aspect-square rounded-[2rem] bg-surface-container-high overflow-hidden">
+<img alt="Chocolate Ganache" class="w-full h-full object-cover" data-alt="Rich dark chocolate ganache cake with velvet texture and gold shavings on a minimalist clay plate" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDk1tb8pIJjRo-cxMbjKUsbM9QrCl3-ugsIcIgx9SKhaxmgIwgzPn8Ww92RSXMiu1FEiabYJkAk9agw5FqXAczTo-LHvElVioehGP1NQadOtbA8y1TmTIbmDVwrd2qtzHdEGPuPBzObmNW54CYtsxibtmYy84JKCFpONdbmzQPOTf-7XDyjNkGiM0MI5uh7P8AKoTr8s7JSFAT3QX6UjRkucsw3CmnjcHxBs5C1BCONFr1jfrzfTD_O3ODWH20zUMGEoJToPCOsKQQ"/>
+</div>
+<p class="font-body text-center font-semibold text-sm">Signature Cakes</p>
+</div>
+<div class="snap-center shrink-0 w-40 flex flex-col gap-3">
+<div class="w-full aspect-square rounded-[2rem] bg-surface-container-high overflow-hidden">
+<img alt="Floral Bouquet" class="w-full h-full object-cover" data-alt="Lush hand-tied bouquet of garden roses, eucalyptus, and ranunculus in soft pastel tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAv9T3yDT-wxHyXARWpTsFslT4x4t-OcTuGGX5EmiwYyp4Wn8jBugFIoUdZPyHmY_FFqnbyXi8OZ5prKkiotybLDKHsVXeWPDQKWZOipO-u9LyHLnRz3NSBmgTdTVw3e4np4B9_NUtPaCmP4-RdVefmP7Pkb3yWVEsrJKNEc7YMBGV836aDgmQwDYz4_Ph7DTWms3T_RJDO8py3h7tx4Ughm_QlHhH27nytsoXgJSJJajtt626JJImV3MUdjssqVskRoZ7GCYokN2U"/>
+</div>
+<p class="font-body text-center font-semibold text-sm">Bouquets</p>
+</div>
+<div class="snap-center shrink-0 w-40 flex flex-col gap-3">
+<div class="w-full aspect-square rounded-[2rem] bg-surface-container-high overflow-hidden">
+<img alt="Artisan Pastries" class="w-full h-full object-cover" data-alt="A variety of colorful french macarons and delicate pastries arranged on a tiered ceramic stand" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4DpCr2oGb-JJtEKeXdeNHgFGE-MbLXQvjr0F-p_Dem26U8KI-ZjMGXyZAn8WMUUZ7A9zlZNm4FAv8WkWTS_S-DNSZmDjyceFbkorCAIo7X0sSXYXBLfJEWnNWvOZgteouax3Ntn21Sl152c2xyWOwjsNo_sNL1OR1t4Im7_t6xuSZ6gDtFIRmd24Df4-_kWwTz-QemC4cNZNgwViLpuoxPMlqWJsNvibMvI5LAI-YdFEUQNQuy-YLkjNpXyuJu2LruLhV-HL6Iz4"/>
+</div>
+<p class="font-body text-center font-semibold text-sm">Petite Treats</p>
+</div>
+</div>
+</section>
+<!-- Featured Bento Grid (Asymmetric Mobile) -->
+<section class="mt-16 px-6">
+<h3 class="font-serif text-3xl tracking-tight mb-8 text-center italic">Crafted with Love</h3>
+<div class="grid grid-cols-2 gap-4">
+<!-- Large vertical card -->
+<div class="col-span-1 row-span-2 bg-surface-container-low rounded-[2rem] p-4 flex flex-col justify-between">
+<div>
+<span class="inline-block px-2 py-1 rounded-full bg-tertiary-container text-[10px] font-bold text-on-tertiary-container uppercase mb-2">Seasonal</span>
+<h4 class="font-serif text-xl leading-tight">Spring Blossom Macarons</h4>
+</div>
+<div class="mt-4 aspect-[2/3] rounded-2xl overflow-hidden">
+<img alt="Macarons" class="w-full h-full object-cover" data-alt="Pastel colored french macarons stacked vertically with edible flower petals scattered around them" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYl7kGz3DdGcPTWlClApA_yifLpYFvrXHK9nIm3QFr455QCugRd78eQqqm82JPKCtUe3kuqlGzpjktM5HQEsaQuWgQgTbJLlEauyDGrGRq0VVTbWc8GtFoofXNnezGOgSDQxlU59o9881rqldtGzWr-jIEijSdZnWMBFLRtj-vTmb7J39u6dnZXzoEdkU88ceCxFWcr-3MJ0JR3l-Uorvv6sCa_l3_3gEW9m1ScrJtpRoOUp2o7s-5sc8Z5K3uqkHEzoP0QDG0or8"/>
+</div>
+</div>
+<!-- Top right small card -->
+<div class="col-span-1 bg-primary text-on-primary rounded-[2rem] p-5 flex flex-col justify-center items-center text-center gap-2">
+<span class="material-symbols-outlined text-4xl" data-icon="local_florist">local_florist</span>
+<p class="text-xs font-label uppercase tracking-widest">Fresh Flora</p>
+</div>
+<!-- Bottom right tall card -->
+<div class="col-span-1 bg-surface-container-lowest rounded-[2rem] p-4 shadow-sm">
+<div class="aspect-square rounded-xl overflow-hidden mb-3">
+<img alt="Wedding Cake" class="w-full h-full object-cover" data-alt="Minimalist modern wedding cake with clean white lines and a single sculptural dried palm leaf decoration" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADWO7RdxawMqc6G5y3Oe9lesEvgKWU_Xqlxf2uxOsu3RWX8iOqvPurhOxHwarwvWDdw2vlsdlC-y1XrQfGWEBWnBdHYAl6Maw_Y8O1ug9ZH1H09Ot2kYCHMxitowvn7J8hq5wsrhJ7XmwbJWILYi4kh55X7n4tIJo0T26ewtwAQ1FOd2dAxUyn7b1EC12jIyKsDvsyFPOnaTEKh-AMAyRIpybnIlx1fd243eUDVyKp_V47CtS8MBgAFSjzDlyrY7fAms_7_4JCLEA"/>
+</div>
+<p class="font-serif text-lg leading-none">Custom Orders</p>
+<p class="text-[10px] text-on-surface-variant mt-1">Book for your event</p>
+</div>
+</div>
+</section>
+<!-- Story Section (Tonal Depth) -->
+<section class="mt-20 bg-surface-dim px-12 py-20 rounded-[3rem] mx-6 flex flex-col items-center text-center">
+<h3 class="font-serif italic text-4xl mb-6 text-rose-950">Our Story</h3>
+<p class="font-body text-rose-900/80 leading-relaxed text-sm mb-8">
+                From a small home kitchen to your grandest celebrations, we believe every cake should tell a story of beauty, flavor, and artisanal passion.
+            </p>
+<button class="border border-rose-900/20 text-rose-900 px-6 py-3 rounded-full text-xs font-label uppercase tracking-widest font-bold">Read Heritage</button>
+</section>
+<!-- Footer (Mapped from JSON) -->
+<footer class="w-full rounded-t-[2rem] mt-20 bg-stone-100 dark:bg-stone-950 px-8 py-16 flex flex-col items-center text-center">
+<h2 class="font-serif italic text-xl mb-4 text-rose-950 dark:text-rose-100">Sonali Cakes</h2>
+<div class="flex flex-wrap justify-center gap-x-6 gap-y-4 mb-10">
+<a class="font-sans text-xs uppercase tracking-widest text-stone-600 dark:text-stone-400 hover:text-rose-800 transition-all" href="#">Contact</a>
+<a class="font-sans text-xs uppercase tracking-widest text-stone-600 dark:text-stone-400 hover:text-rose-800 transition-all" href="#">Shipping Policy</a>
+<a class="font-sans text-xs uppercase tracking-widest text-stone-600 dark:text-stone-400 hover:text-rose-800 transition-all" href="#">Privacy</a>
+<a class="font-sans text-xs uppercase tracking-widest text-stone-600 dark:text-stone-400 hover:text-rose-800 transition-all" href="#">Instagram</a>
+</div>
+<p class="font-sans text-[10px] uppercase tracking-widest text-stone-500">© 2024 Sonali Cakes. Artisanal Confections &amp; Floral Design.</p>
+</footer>
+</main>
+<!-- BottomNavBar (The Anchor Shell for Mobile) -->
+<nav class="fixed bottom-0 left-0 right-0 z-[60] bg-white/80 backdrop-blur-2xl border-t border-transparent px-6 py-4 flex justify-between items-center rounded-t-[2rem] shadow-[0_-8px_32px_rgba(43,22,17,0.05)]">
+<button class="flex flex-col items-center gap-1 text-rose-900 dark:text-rose-50 border-b-2 border-rose-800 dark:border-rose-400 pb-1">
+<span class="material-symbols-outlined" data-icon="home" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="text-[10px] font-label font-bold uppercase tracking-tighter">Shop</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-stone-500 dark:text-stone-400 font-medium">
+<span class="material-symbols-outlined" data-icon="local_florist">local_florist</span>
+<span class="text-[10px] font-label uppercase tracking-tighter">Bouquets</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-stone-500 dark:text-stone-400 font-medium">
+<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+<span class="text-[10px] font-label uppercase tracking-tighter">Custom</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-stone-500 dark:text-stone-400 font-medium">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="text-[10px] font-label uppercase tracking-tighter">Account</span>
+</button>
+</nav>
+<!-- Floating Action Button (FAB - Contextual) -->
+<div class="fixed bottom-24 right-6 z-50">
+<button class="w-16 h-16 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center transition-all active:scale-90 active:rotate-12">
+<span class="material-symbols-outlined text-3xl" data-icon="add_shopping_cart">add_shopping_cart</span>
+</button>
+</div>
+</body></html>

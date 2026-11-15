@@ -1,0 +1,132 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --color-background: #fff8f6;
+  --color-surface: #fff8f6;
+  --color-surface-bright: #fff8f6;
+  --color-surface-dim: #f9d1c8;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #fff0ed;
+  --color-surface-container: #ffe9e4;
+  --color-surface-container-high: #ffe2db;
+  --color-surface-container-highest: #ffdad2;
+  --color-primary: #8b4b58;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #ffbdc8;
+  --color-on-primary-container: #834451;
+  --color-secondary: #77574d;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #fed3c7;
+  --color-on-secondary-container: #795950;
+  --color-tertiary: #635e53;
+  --color-tertiary-container: #d4cdbf;
+  --color-on-tertiary-container: #5b574c;
+  --color-on-surface: #2b1611;
+  --color-on-surface-variant: #504444;
+  --color-outline: #827473;
+  --color-outline-variant: #d4c2c2;
+  --color-footer-bg: #f5f5f4;
+  --color-footer-dark-bg: #3d2822;
+  --shadow-editorial: 0 12px 32px rgba(43, 22, 17, 0.06);
+  --shadow-card: 0 20px 48px rgba(43, 22, 17, 0.05);
+}
+
+.dark {
+  --color-background: #140c0a;
+  --color-surface: #140c0a;
+  --color-surface-bright: #1f1310;
+  --color-surface-dim: #2b1915;
+  --color-surface-container-lowest: #1c110e;
+  --color-surface-container-low: #231613;
+  --color-surface-container: #2b1b17;
+  --color-surface-container-high: #35211c;
+  --color-surface-container-highest: #412923;
+  --color-primary: #e598a6;
+  --color-on-primary: #2b0a12;
+  --color-primary-container: #6f3441;
+  --color-on-primary-container: #ffd9de;
+  --color-secondary: #d4aea2;
+  --color-on-secondary: #2c160e;
+  --color-secondary-container: #4a2f28;
+  --color-on-secondary-container: #f5d3c9;
+  --color-tertiary: #cdc6b8;
+  --color-tertiary-container: #3e3a32;
+  --color-on-tertiary-container: #e9e2d3;
+  --color-on-surface: #ffede9;
+  --color-on-surface-variant: #ccb8b4;
+  --color-outline: #9e8b88;
+  --color-outline-variant: #4a3733;
+  --color-footer-bg: #1a0f0d;
+  --color-footer-dark-bg: #0f0806;
+  --shadow-editorial: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 20px 48px rgba(0, 0, 0, 0.45);
+}
+
+@theme {
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-surface-bright: var(--color-surface-bright);
+  --color-surface-dim: var(--color-surface-dim);
+  --color-surface-container-lowest: var(--color-surface-container-lowest);
+  --color-surface-container-low: var(--color-surface-container-low);
+  --color-surface-container: var(--color-surface-container);
+  --color-surface-container-high: var(--color-surface-container-high);
+  --color-surface-container-highest: var(--color-surface-container-highest);
+  --color-primary: var(--color-primary);
+  --color-on-primary: var(--color-on-primary);
+  --color-primary-container: var(--color-primary-container);
+  --color-on-primary-container: var(--color-on-primary-container);
+  --color-secondary: var(--color-secondary);
+  --color-on-secondary: var(--color-on-secondary);
+  --color-secondary-container: var(--color-secondary-container);
+  --color-on-secondary-container: var(--color-on-secondary-container);
+  --color-tertiary: var(--color-tertiary);
+  --color-tertiary-container: var(--color-tertiary-container);
+  --color-on-tertiary-container: var(--color-on-tertiary-container);
+  --color-on-surface: var(--color-on-surface);
+  --color-on-surface-variant: var(--color-on-surface-variant);
+  --color-outline: var(--color-outline);
+  --color-outline-variant: var(--color-outline-variant);
+
+  --font-serif: "Noto Serif", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    transition: background-color 300ms ease-out, color 300ms ease-out;
+  }
+
+  h1, h2, h3, .font-headline {
+    font-family: "Noto Serif", Georgia, serif;
+    text-wrap: balance;
+  }
+}
+
+.editorial-shadow {
+  box-shadow: var(--shadow-editorial);
+}
+
+.card-shadow {
+  box-shadow: var(--shadow-card);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

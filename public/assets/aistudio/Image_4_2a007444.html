@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sonali Cakes | Artisanal Confections</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-error-container": "#93000a",
+                    "surface-container-highest": "#ffdad2",
+                    "inverse-on-surface": "#ffede9",
+                    "primary-fixed-dim": "#ffb2bf",
+                    "secondary-fixed-dim": "#e7bdb1",
+                    "secondary-container": "#fed3c7",
+                    "error-container": "#ffdad6",
+                    "on-surface": "#2b1611",
+                    "outline": "#827473",
+                    "primary": "#8b4b58",
+                    "on-background": "#2b1611",
+                    "tertiary-fixed-dim": "#cdc6b8",
+                    "on-secondary-fixed-variant": "#5d4037",
+                    "on-secondary-container": "#795950",
+                    "on-primary": "#ffffff",
+                    "on-tertiary-fixed-variant": "#4b463c",
+                    "on-secondary-fixed": "#2c160e",
+                    "inverse-primary": "#ffb2bf",
+                    "background": "#fff8f6",
+                    "on-tertiary-fixed": "#1e1b13",
+                    "surface-container-low": "#fff0ed",
+                    "on-secondary": "#ffffff",
+                    "tertiary": "#635e53",
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary-container": "#d4cdbf",
+                    "surface-container-high": "#ffe2db",
+                    "on-primary-container": "#834451",
+                    "surface-tint": "#8b4b58",
+                    "on-surface-variant": "#504444",
+                    "on-primary-fixed-variant": "#6f3441",
+                    "surface": "#fff8f6",
+                    "primary-container": "#ffbdc8",
+                    "on-error": "#ffffff",
+                    "on-tertiary-container": "#5b574c",
+                    "surface-variant": "#ffdad2",
+                    "on-tertiary": "#ffffff",
+                    "secondary-fixed": "#ffdbd0",
+                    "tertiary-fixed": "#e9e2d3",
+                    "surface-container": "#ffe9e4",
+                    "inverse-surface": "#432a25",
+                    "secondary": "#77574d",
+                    "outline-variant": "#d4c2c2",
+                    "surface-bright": "#fff8f6",
+                    "primary-fixed": "#ffd9de",
+                    "surface-dim": "#f9d1c8",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed": "#390917"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": [
+                            "Noto Serif"
+                    ],
+                    "body": [
+                            "Plus Jakarta Sans"
+                    ],
+                    "label": [
+                            "Plus Jakarta Sans"
+                    ]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #fff8f6;
+            color: #2b1611;
+        }
+    </style>
+</head>
+<body class="font-body selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top Navigation Bar -->
+<nav class="sticky top-0 w-full z-50 bg-white/70 dark:bg-stone-950/70 backdrop-blur-xl shadow-[0_12px_32px_rgba(43,22,17,0.06)]">
+<div class="flex justify-between items-center w-full px-8 py-6 max-w-7xl mx-auto">
+<a class="text-2xl font-serif italic text-rose-900 dark:text-rose-50 tracking-tighter" href="#">Sonali Cakes</a>
+<div class="hidden md:flex items-center space-x-8">
+<a class="text-rose-900 dark:text-rose-50 border-b-2 border-rose-800 dark:border-rose-400 pb-1 font-sans text-sm tracking-wide transition-all ease-out duration-400" href="#">Shop Cakes</a>
+<a class="text-stone-500 dark:text-stone-400 font-medium font-sans text-sm tracking-wide hover:text-rose-700 dark:hover:text-rose-300 transition-colors duration-400" href="#">Bouquets</a>
+<a class="text-stone-500 dark:text-stone-400 font-medium font-sans text-sm tracking-wide hover:text-rose-700 dark:hover:text-rose-300 transition-colors duration-400" href="#">Our Story</a>
+<a class="text-stone-500 dark:text-stone-400 font-medium font-sans text-sm tracking-wide hover:text-rose-700 dark:hover:text-rose-300 transition-colors duration-400" href="#">Custom Orders</a>
+</div>
+<div class="flex items-center space-x-6">
+<button class="text-rose-900 dark:text-rose-200 hover:text-rose-700 transition-colors duration-400">
+<span class="material-symbols-outlined" data-icon="shopping_bag">shopping_bag</span>
+</button>
+<button class="text-rose-900 dark:text-rose-200 hover:text-rose-700 transition-colors duration-400">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+</button>
+</div>
+</div>
+</nav>
+<main class="max-w-7xl mx-auto px-8 pt-16">
+<!-- Header & Search -->
+<header class="mb-16">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+<div class="max-w-2xl">
+<h1 class="font-headline text-5xl md:text-6xl text-on-surface tracking-tight mb-4">The Collection</h1>
+<p class="font-body text-on-surface-variant text-lg leading-relaxed">Curated flavors and botanical arrangements, hand-crafted for life's most poetic moments.</p>
+</div>
+<div class="relative w-full md:w-80 group">
+<input class="w-full bg-surface-container-lowest border-none rounded-xl py-4 pl-12 pr-4 text-on-surface focus:ring-1 focus:ring-primary placeholder:text-outline-variant transition-all duration-400 shadow-sm" placeholder="Search our bakery..." type="text"/>
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline" data-icon="search">search</span>
+</div>
+</div>
+</header>
+<!-- Filters Grid -->
+<section class="mb-12 flex flex-wrap gap-3 items-center">
+<span class="font-label text-on-surface-variant uppercase tracking-widest mr-4">Filter by:</span>
+<button class="px-6 py-2 rounded-full bg-primary text-on-primary font-label text-xs uppercase tracking-widest hover:opacity-90 transition-all duration-400">All Collections</button>
+<button class="px-6 py-2 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-xs uppercase tracking-widest hover:bg-outline-variant transition-all duration-400">Flavour</button>
+<button class="px-6 py-2 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-xs uppercase tracking-widest hover:bg-outline-variant transition-all duration-400">Designer</button>
+<button class="px-6 py-2 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-xs uppercase tracking-widest hover:bg-outline-variant transition-all duration-400">Bento</button>
+<button class="px-6 py-2 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-xs uppercase tracking-widest hover:bg-outline-variant transition-all duration-400">Bouquets</button>
+</section>
+<!-- Product Grid (Asymmetric Bento Style) -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12">
+<!-- Large Featured Card -->
+<div class="md:col-span-8 group relative bg-surface-container-low rounded-2xl overflow-hidden aspect-[16/9] md:aspect-auto md:h-[600px] flex items-end">
+<img alt="" class="absolute inset-0 w-full h-full object-cover transition-transform duration-[2000ms] group-hover:scale-105" data-alt="dramatic close up of a minimalist white wedding cake decorated with fresh delicate eucalyptus leaves and soft pink roses on a marble pedestal" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3WBx84i8IRgCnxXd0_FVFS80A1YbwU4CCxQ-Ga-8weykMgumArUyg09ANAugxe9neTPV6O0BxWs_-uqNgEqUGGrRPM41PubeJjfkxDqvvZyacqFGkuXZex-XM1-qBg2vXF_AQN4pzREu2AB2pBt1uNMvgXcJErikwYiy_yQfus6mqjTLY9us2weJ5xgvDoqwBYFWjVHGwaQUPYNAzdG0fj8wtIfSxdVa_CY7KjzaCqOgi_J1to7iBwmnf9WQ_BYYOqsQDbw4S_jw"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/60 via-transparent to-transparent"></div>
+<div class="relative p-10 w-full flex justify-between items-end">
+<div>
+<span class="font-label text-primary-container uppercase tracking-widest mb-2 block">Special Reserve</span>
+<h3 class="font-headline text-4xl text-white mb-2">Wild Berry &amp; Elderflower</h3>
+<p class="text-white/80 font-body text-sm mb-0">Floral notes infused with hand-picked woodland berries.</p>
+</div>
+<div class="text-right">
+<span class="font-body text-white text-2xl font-semibold">$124.00</span>
+</div>
+</div>
+</div>
+<!-- Side Card 1 -->
+<div class="md:col-span-4 group bg-surface-container-lowest rounded-2xl p-6 flex flex-col justify-between shadow-[0_12px_32px_rgba(43,22,17,0.06)] hover:-translate-y-2 transition-all duration-400">
+<div class="relative -mt-12 mb-6">
+<img alt="" class="w-full h-64 object-cover rounded-xl shadow-xl transition-transform duration-700 group-hover:scale-[1.02]" data-alt="rich dark chocolate layer cake topped with velvet cocoa frosting and dusted with gold leaf sitting on a rustic stone table" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkn8Wbg8MPPezi23VHQqtW2kMhb0XsYg2Shk_jJZHxwYrerPCp-NByXdyIrDXjhV5WM-GFxF4u01WdOqmglwn9vA6IDe6TXNIhhKhe4Z5yy-_oXI1Uo9TNVb_12VRfuAa0I5_jJkzrZ9mtKLqHdkZXZ-iwwUovavBNr8htHbH1OBZY36vo1Xp1vx3pXhC-ojpLP9jzBGOXpCwZTrb-ZRTzwXbfYSIKkX9Iq0bGTMGRnwMxw_ScNzn5ZAkWZdfKtqGDFTAE8JrNspI"/>
+</div>
+<div>
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-headline text-xl text-on-surface">Midnight Cocoa</h3>
+<span class="font-body text-primary font-bold">$68.00</span>
+</div>
+<p class="font-body text-on-surface-variant text-sm mb-6">Double-valrhona chocolate sponges with silky ganache.</p>
+<button class="w-full py-3 bg-secondary-container text-on-secondary-container rounded-lg font-label text-xs uppercase tracking-widest hover:bg-primary-container hover:text-on-primary-container transition-all">Add to bag</button>
+</div>
+</div>
+<!-- Row 2 -->
+<!-- Bento Mini 1 -->
+<div class="md:col-span-3 group bg-surface-container-low rounded-2xl p-4 flex flex-col gap-4">
+<div class="rounded-xl overflow-hidden aspect-square relative">
+<img alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="a small bento box cake with pastel pink frosting and delicate hand piped pearls on a soft linen background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHCp0FYjU22JlhCul_-n5M0Nov2kuIofWjUJ4dyhb6byM4e0PqMmDv9ez_7ePSTlRimxVI7f1isxv5M9_01TeuYx9jJcyyoQZDPLmlPXX7z-NPNtrst1q522WfBsJcCILLyseyAepzOwBCiFCPWTWUTZ09vVu-Wu96FXysWkt-F5VbtTLF1wqm1xif9RRTN7XDFYzDFyIAKuQiokQc9jyfp0sOvp1YXURABTAXFfmdkaE_KhdLw8Aco7MjsSk2BtUX3vODNfmMEZE"/>
+</div>
+<div>
+<span class="font-label text-[10px] text-primary uppercase tracking-[0.2em]">Bento Collection</span>
+<h4 class="font-headline text-lg text-on-surface mt-1">Petite Rose Blush</h4>
+<span class="font-body text-sm text-on-surface-variant font-medium">$32.00</span>
+</div>
+</div>
+<!-- Bento Mini 2 -->
+<div class="md:col-span-3 group bg-surface-container-low rounded-2xl p-4 flex flex-col gap-4">
+<div class="rounded-xl overflow-hidden aspect-square relative">
+<img alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="individual gourmet cupcakes with salted caramel swirl and topped with a single almond brittle shard on a ceramic plate" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC71zOi3fbGTVx-EN3hPBbf2x8P0WjTx5LXG9a73zYi5LG0p8xlkGMMN7yTWgsfMXNHQIAKeRymG-OFsABh67kTE7up3NBDjJbX3x4_y28ORXSaeSGY5P_o8HCkzytEVoiYZnRH9geI5wi_j8IBc2roEhSiteDH39ev6UWDFQDkgO2uxyR0RApmu_UlDWi7CvqI8pinsdlcMhTU-dMUXBCtPz2mHrZF8NKGxsXBxsVkY-pO14Fo3tbYo5syI96wvJRiY78-NwgOwzE"/>
+</div>
+<div>
+<span class="font-label text-[10px] text-primary uppercase tracking-[0.2em]">Designer Pastries</span>
+<h4 class="font-headline text-lg text-on-surface mt-1">Salted Toffee Pecan</h4>
+<span class="font-body text-sm text-on-surface-variant font-medium">$45.00</span>
+</div>
+</div>
+<!-- Bouquet Card (Tall) -->
+<div class="md:col-span-6 md:row-span-2 group relative rounded-2xl overflow-hidden bg-on-surface h-full">
+<img alt="" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-[3000ms]" data-alt="an ethereal flower bouquet with oversized peonies ranunculus and trailing jasmine in soft cream and peach tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2c60Q_WP9_lO1usUOSWqhD7cZtHQCdj4OHwaaTNB7XbCXe9LcBLsgv0vJw3P9M-TsIg2iJ7WHA2406MRxDMLxh_mhxZUfRAtFrq71Ko01GOk03f-TDlMQNTN2VLyXxJYekT8msWS2h8zRYOwM9Z6ho5os7BxMBkrrjwCT7OgnxkGGpdg4l4zSd4IXi34MH7xZ4cdD1Ns-XI4rQ6I7MKNx52QYJn02MEVp_NUZefsbj34lxjq1ArbSjt87m9RN80gw6zWBlpCAZCo"/>
+<div class="absolute inset-0 bg-gradient-to-br from-primary/30 to-on-surface/80"></div>
+<div class="absolute bottom-0 left-0 p-12">
+<h3 class="font-headline text-5xl text-white mb-4 tracking-tight italic">The Meadow<br/>Arrangement</h3>
+<p class="text-white/70 max-w-sm mb-8">Locally sourced seasonal blooms, curated by our in-house florists to complement your confection.</p>
+<button class="bg-white text-on-surface px-8 py-4 rounded-full font-label text-xs uppercase tracking-widest hover:bg-primary hover:text-white transition-all">Shop Bouquets</button>
+</div>
+</div>
+<!-- Final Row Items -->
+<div class="md:col-span-3 group bg-surface-container-lowest rounded-2xl p-4 flex flex-col gap-4 shadow-[0_8px_20px_rgba(43,22,17,0.04)]">
+<div class="rounded-xl overflow-hidden aspect-square relative">
+<img alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="bright confetti sprinkle cake with thick vanilla bean frosting and colorful toppings for a birthday celebration" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDy4Z6s7V9ncnLygDWUJI_1tYFqq5G4lNHPwsVC8WSZ732Fc-hfMGUhz6Rpozyyq3bIqgKf_IqspaItm-bpyS7C_X75nLtaqAQvg4dfWM0OaBrvmddT1HqPMbnIFxvhYQLd9Sgy-TftWX3xZA5ZWyLERriFARvEif7dwDkjd59ZWGulUdSXkoWoiC2QtK5RcH3973iq4gO4IGXiuP6BrvKFrtJfirJHYaQkQEhJ1X3HsyVIC5wIe5sS6d9ufM_KUQmF8ZMMXQoNnxQ"/>
+</div>
+<div>
+<span class="font-label text-[10px] text-primary uppercase tracking-[0.2em]">Party Series</span>
+<h4 class="font-headline text-lg text-on-surface mt-1">Confetti Cloud</h4>
+<span class="font-body text-sm text-on-surface-variant font-medium">$58.00</span>
+</div>
+</div>
+<div class="md:col-span-3 group bg-surface-container-lowest rounded-2xl p-4 flex flex-col gap-4 shadow-[0_8px_20px_rgba(43,22,17,0.04)]">
+<div class="rounded-xl overflow-hidden aspect-square relative">
+<img alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="classic lemon tart with golden meringue swirls and fresh zest on a light stone background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBB_sxcEH5W3xkbofjYIty0sTjSA3jwMBNne22Et-KHl9NJuEJKNBGbnbJ1lpVrcUZpMW2CtUcp6gIW_kAvCn9c8JbR4g16OeNCNeIpqZzk_0Fnu5w1FD3mRv0R40nyUKydaePvLmKQwTy44evulglOMOhekFoV00gwhaSz6kFRHnh-PVW-6XR6OPH4Tm6jeKkHkNLA7dzVlZmD_L3FFXdjOjmrychlom6MitsA_Zc8gogtFQjrTnwv-Qj-nypbaPL9Ef1I3VL-o1s"/>
+</div>
+<div>
+<span class="font-label text-[10px] text-primary uppercase tracking-[0.2em]">Seasonal Tart</span>
+<h4 class="font-headline text-lg text-on-surface mt-1">Sicilian Lemon</h4>
+<span class="font-body text-sm text-on-surface-variant font-medium">$42.00</span>
+</div>
+</div>
+</div>
+<!-- Newsletter / Editorial Break -->
+<section class="mt-32 mb-20 bg-surface-container-low rounded-[3rem] py-20 px-8 text-center relative overflow-hidden">
+<div class="absolute top-0 left-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+<div class="absolute bottom-0 right-0 w-96 h-96 bg-secondary-container/10 rounded-full blur-3xl translate-x-1/3 translate-y-1/3"></div>
+<div class="max-w-2xl mx-auto relative z-10">
+<span class="font-label text-primary uppercase tracking-[0.3em] block mb-6">Join the Journal</span>
+<h2 class="font-headline text-4xl text-on-surface mb-8">Exclusive recipes, first access to new collections, and botanical tips.</h2>
+<div class="flex flex-col md:flex-row gap-4">
+<input class="flex-grow bg-white border-none rounded-xl px-6 py-4 text-on-surface focus:ring-1 focus:ring-primary shadow-sm" placeholder="Your email address" type="email"/>
+<button class="bg-primary text-on-primary px-10 py-4 rounded-xl font-label text-xs uppercase tracking-widest hover:opacity-90 transition-all">Subscribe</button>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full rounded-t-[2rem] mt-20 bg-stone-100 dark:bg-stone-950 text-rose-950 dark:text-rose-100">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12 px-12 py-20 max-w-7xl mx-auto">
+<div>
+<div class="font-serif italic text-xl mb-4">Sonali Cakes</div>
+<p class="font-sans text-xs uppercase tracking-widest opacity-70 leading-loose">
+                    Artisanal Confections &amp; Floral Design.<br/>
+                    Baked fresh daily in our Melbourne studio.<br/>
+                    Est. 2014
+                </p>
+</div>
+<div class="flex flex-col space-y-4">
+<span class="font-label text-xs uppercase tracking-[0.2em] mb-4 opacity-50">Explore</span>
+<a class="font-sans text-xs uppercase tracking-widest text-stone-600 dark:text-stone-400 hover:text-rose-800 dark:hover:text-rose-200 transition-all" href="#">Contact</a>
+<a class="font-sans text-xs uppercase tracking-widest text-stone-600 dark:text-stone-400 hover:text-rose-800 dark:hover:text-rose-200 transition-all" href="#">Shipping Policy</a>
+<a class="font-sans text-xs uppercase tracking-widest text-stone-600 dark:text-stone-400 hover:text-rose-800 dark:hover:text-rose-200 transition-all" href="#">Privacy</a>
+</div>
+<div class="flex flex-col space-y-4">
+<span class="font-label text-xs uppercase tracking-[0.2em] mb-4 opacity-50">Social</span>
+<a class="font-sans text-xs uppercase tracking-widest text-stone-600 dark:text-stone-400 hover:text-rose-800 dark:hover:text-rose-200 transition-all" href="#">Instagram</a>
+<a class="font-sans text-xs uppercase tracking-widest text-stone-600 dark:text-stone-400 hover:text-rose-800 dark:hover:text-rose-200 transition-all" href="#">Facebook</a>
+</div>
+</div>
+<div class="max-w-7xl mx-auto px-12 pb-12">
+<div class="border-t border-outline-variant/10 pt-8 flex justify-between items-center">
+<p class="font-sans text-xs uppercase tracking-widest text-stone-500">© 2024 Sonali Cakes. Artisanal Confections &amp; Floral Design.</p>
+<div class="flex space-x-6">
+<span class="material-symbols-outlined text-stone-400" data-icon="payments">payments</span>
+<span class="material-symbols-outlined text-stone-400" data-icon="local_shipping">local_shipping</span>
+</div>
+</div>
+</div>
+</footer>
+<!-- FAB (Suppressed as per rules for listing pages if deemed transactional, but showing here for 'Cart' context) -->
+<button class="fixed bottom-8 right-8 bg-primary text-on-primary w-16 h-16 rounded-full flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-all z-[60]">
+<span class="material-symbols-outlined" data-icon="shopping_basket" style="font-variation-settings: 'FILL' 1;">shopping_basket</span>
+<span class="absolute -top-1 -right-1 bg-on-surface text-white text-[10px] w-6 h-6 rounded-full flex items-center justify-center border-2 border-background">2</span>
+</button>
+</body></html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-error-container": "#93000a",
+                    "surface-container-highest": "#ffdad2",
+                    "inverse-on-surface": "#ffede9",
+                    "primary-fixed-dim": "#ffb2bf",
+                    "secondary-fixed-dim": "#e7bdb1",
+                    "secondary-container": "#fed3c7",
+                    "error-container": "#ffdad6",
+                    "on-surface": "#2b1611",
+                    "outline": "#827473",
+                    "primary": "#8b4b58",
+                    "on-background": "#2b1611",
+                    "tertiary-fixed-dim": "#cdc6b8",
+                    "on-secondary-fixed-variant": "#5d4037",
+                    "on-secondary-container": "#795950",
+                    "on-primary": "#ffffff",
+                    "on-tertiary-fixed-variant": "#4b463c",
+                    "on-secondary-fixed": "#2c160e",
+                    "inverse-primary": "#ffb2bf",
+                    "background": "#fff8f6",
+                    "on-tertiary-fixed": "#1e1b13",
+                    "surface-container-low": "#fff0ed",
+                    "on-secondary": "#ffffff",
+                    "tertiary": "#635e53",
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary-container": "#d4cdbf",
+                    "surface-container-high": "#ffe2db",
+                    "on-primary-container": "#834451",
+                    "surface-tint": "#8b4b58",
+                    "on-surface-variant": "#504444",
+                    "on-primary-fixed-variant": "#6f3441",
+                    "surface": "#fff8f6",
+                    "primary-container": "#ffbdc8",
+                    "on-error": "#ffffff",
+                    "on-tertiary-container": "#5b574c",
+                    "surface-variant": "#ffdad2",
+                    "on-tertiary": "#ffffff",
+                    "secondary-fixed": "#ffdbd0",
+                    "tertiary-fixed": "#e9e2d3",
+                    "surface-container": "#ffe9e4",
+                    "inverse-surface": "#432a25",
+                    "secondary": "#77574d",
+                    "outline-variant": "#d4c2c2",
+                    "surface-bright": "#fff8f6",
+                    "primary-fixed": "#ffd9de",
+                    "surface-dim": "#f9d1c8",
+                    "error": "#ba1a1a",
+                    "on-primary-fixed": "#390917"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Noto Serif"],
+                    "body": ["Plus Jakarta Sans"],
+                    "label": ["Plus Jakarta Sans"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        h1, h2, h3 { font-family: 'Noto Serif', serif; }
+        .glass-nav {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top Navigation Bar -->
+<nav class="sticky top-0 w-full z-50 bg-white/70 backdrop-blur-xl shadow-[0_12px_32px_rgba(43,22,17,0.06)]">
+<div class="flex justify-between items-center w-full px-8 py-6 max-w-7xl mx-auto">
+<div class="flex items-center gap-12">
+<a class="text-2xl font-serif italic text-rose-900" href="#">Sonali Cakes</a>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-rose-900 border-b-2 border-rose-800 pb-1 font-medium transition-all duration-400" href="#">Shop Cakes</a>
+<a class="text-stone-500 font-medium hover:text-rose-700 transition-colors duration-400" href="#">Bouquets</a>
+<a class="text-stone-500 font-medium hover:text-rose-700 transition-colors duration-400" href="#">Our Story</a>
+<a class="text-stone-500 font-medium hover:text-rose-700 transition-colors duration-400" href="#">Custom Orders</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<button class="text-stone-500 hover:text-rose-700 transition-colors">
+<span class="material-symbols-outlined" data-icon="shopping_bag">shopping_bag</span>
+</button>
+<button class="text-stone-500 hover:text-rose-700 transition-colors">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+</button>
+</div>
+</div>
+</nav>
+<main class="max-w-7xl mx-auto px-6 md:px-12 py-12 lg:py-20">
+<!-- Breadcrumbs -->
+<nav class="flex items-center gap-2 mb-12 text-stone-500 text-sm font-medium tracking-wide">
+<a class="hover:text-primary" href="#">Shop</a>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<a class="hover:text-primary" href="#">Signature Cakes</a>
+<span class="material-symbols-outlined text-xs">chevron_right</span>
+<span class="text-on-surface">Wild Berry Chantilly</span>
+</nav>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
+<!-- Visual Showcase (Editorial Layout) -->
+<div class="lg:col-span-7 space-y-8">
+<div class="relative group">
+<div class="absolute -top-6 -left-6 w-32 h-32 bg-primary-container/30 rounded-full blur-3xl -z-10"></div>
+<img alt="Wild Berry Chantilly Cake" class="w-full h-[600px] object-cover rounded-2xl shadow-sm" data-alt="Luxurious multi-layered cream cake decorated with fresh raspberries, blueberries, and edible gold leaf on a marble pedestal, soft natural lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbt2wX5lQ1SurA8VZ5m5cMpC8JkrpLl89GrQ_tTpfmNX1K8Yr0gUD2kH_GM6nehUJVEbIcBI5z-A7O6xFKgM2GyrwV-Ep2vJGubucYZ55y56jTo63mev0oaOuvYfjWl2XofUq-n7jw_q3xHQ3CnG7xA7ME_RQGFcWaQCPOaA-olStxHNqkkkN0xH8b21yuW3IIGooQQPjMqSW3tBsq9l_fp95CrPhRMLCsQXOtthMQJugv0ThzPgJrOG_SpkfHC5Ma1lscMlW1SwI"/>
+</div>
+<!-- Secondary Product Views -->
+<div class="grid grid-cols-3 gap-6">
+<img alt="Cake Texture Detail" class="aspect-square object-cover rounded-xl grayscale hover:grayscale-0 transition-all duration-500 cursor-pointer shadow-sm" data-alt="Close up detail of velvet sponge cake texture with fresh cream filling and berry coulis" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBkcPixk3mhK6CBs9CX9YWUtBIv126dWlzrsdvw7zUTdkWZE5qPGNcJv6ErtzZDBQLDCSHHosuNHmeZ7TcHmNaz0ks5GV7lcxfHukyq2dhk4pMdIlTuSJXZ2a-EkpI-UmEtsxsw152di4k2ktJRI8tFT2XunPV-fQfUJh6ewYQs9xP5lAKgvfZLEnrsiL2tLFHhOKXosMnnIW9kGkgy_KXY0x0oq0825476OZxo1jYkAryts5QAK58L6I4Kxg_ZGhmJyE1IG5NxW8"/>
+<img alt="Cake Slice View" class="aspect-square object-cover rounded-xl grayscale hover:grayscale-0 transition-all duration-500 cursor-pointer shadow-sm" data-alt="The cake being sliced showing multiple layers of light sponge and berry layers" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUpTbv9Twcw2E7eE33cm4MyAjJKq2mAQt3izahGiM9GqrVNb61UHNcjjqX9jnHzSAjyzW7vMKM-Xcxhy1oXwpzREZllHdmMd6IGzGsQ9BtSFcGFyNq1-TtlTaSL8EI-uUdjvDVT7MzYpUJVa63VbOtJNpsnl9B4vAfMu6oeiAUkBloEYRYc7QjVQvSjkNLHCUXhX91CmHRwM7tBtVutTOz79OUa58ImChQCXPOXLwu-K4zBVh6heR3ndCXE0iDqEL560DVZ89Yce4"/>
+<div class="aspect-square bg-surface-container-low rounded-xl flex flex-col items-center justify-center text-center p-4">
+<span class="material-symbols-outlined text-primary text-3xl mb-2" data-icon="restaurant">restaurant</span>
+<span class="text-xs font-label uppercase tracking-widest text-primary">Hand-Crafted Daily</span>
+</div>
+</div>
+</div>
+<!-- Product Details & Configuration -->
+<div class="lg:col-span-5 flex flex-col gap-10">
+<header>
+<div class="inline-flex items-center px-3 py-1 bg-tertiary-container rounded-full mb-6">
+<span class="text-[10px] font-label uppercase tracking-widest text-on-tertiary-container">Seasonal Special</span>
+</div>
+<h1 class="text-5xl md:text-6xl text-on-surface mb-4 leading-tight">Wild Berry Chantilly</h1>
+<div class="flex items-baseline gap-4">
+<span class="text-2xl font-body font-medium text-primary">$84.00</span>
+<span class="text-stone-400 line-through text-lg">$110.00</span>
+</div>
+</header>
+<div class="space-y-4">
+<p class="text-on-surface-variant leading-relaxed font-body">
+                        A delicate masterpiece featuring four layers of vanilla bean sponge, infused with elderflower syrup and filled with a cloud-like Mascarpone Chantilly cream. Finished with a lush crown of seasonal forest berries and whispers of edible gold leaf.
+                    </p>
+</div>
+<!-- Configuration Options -->
+<div class="space-y-10">
+<!-- Flavour Selection -->
+<section>
+<h3 class="text-sm font-label uppercase tracking-widest text-on-surface-variant mb-6">Select Flavour Profile</h3>
+<div class="flex flex-wrap gap-3">
+<button class="px-6 py-3 rounded-full border border-primary bg-primary text-on-primary text-sm font-medium transition-all">Madagascar Vanilla</button>
+<button class="px-6 py-3 rounded-full border border-outline-variant hover:border-primary text-sm font-medium transition-all">Almond Praline</button>
+<button class="px-6 py-3 rounded-full border border-outline-variant hover:border-primary text-sm font-medium transition-all">Lemon Zest</button>
+</div>
+</section>
+<!-- Size Options -->
+<section>
+<h3 class="text-sm font-label uppercase tracking-widest text-on-surface-variant mb-6">Choose Size</h3>
+<div class="grid grid-cols-2 gap-4">
+<label class="relative cursor-pointer group">
+<input checked="" class="peer sr-only" name="size" type="radio"/>
+<div class="p-4 rounded-xl border border-outline-variant peer-checked:border-primary peer-checked:bg-surface-container-low transition-all">
+<p class="font-semibold text-on-surface">Petit (6")</p>
+<p class="text-xs text-stone-500">Serves 6-8 people</p>
+</div>
+</label>
+<label class="relative cursor-pointer group">
+<input class="peer sr-only" name="size" type="radio"/>
+<div class="p-4 rounded-xl border border-outline-variant peer-checked:border-primary peer-checked:bg-surface-container-low transition-all">
+<p class="font-semibold text-on-surface">Classic (8")</p>
+<p class="text-xs text-stone-500">Serves 12-16 people</p>
+</div>
+</label>
+</div>
+</section>
+<!-- Custom Message -->
+<section>
+<h3 class="text-sm font-label uppercase tracking-widest text-on-surface-variant mb-4">Custom Message (Optional)</h3>
+<div class="relative">
+<textarea class="w-full bg-surface-container-lowest border-0 border-b border-outline-variant focus:ring-0 focus:border-primary px-0 py-3 text-sm placeholder:text-stone-300 resize-none" placeholder="Write a short message for the chocolate plaque..." rows="2"></textarea>
+</div>
+</section>
+<!-- CTA Actions -->
+<div class="flex flex-col gap-4 pt-6">
+<button class="w-full py-5 bg-primary text-on-primary rounded-xl font-bold tracking-wide shadow-lg hover:bg-opacity-90 transition-all active:scale-[0.98]">
+                            Add to Bag — $84.00
+                        </button>
+<div class="flex gap-4">
+<button class="flex-1 py-4 bg-secondary-container text-on-secondary-container rounded-xl font-medium text-sm flex items-center justify-center gap-2 hover:bg-opacity-80 transition-all">
+<span class="material-symbols-outlined text-lg">calendar_today</span>
+                                Schedule Pickup
+                            </button>
+<button class="w-14 h-14 border border-outline-variant rounded-xl flex items-center justify-center hover:bg-surface-container-low transition-all">
+<span class="material-symbols-outlined text-primary">favorite</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Product Features -->
+<div class="grid grid-cols-2 gap-8 pt-10 border-t border-outline-variant/20">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary/60">local_shipping</span>
+<span class="text-xs font-medium text-stone-600">Local Delivery Available</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary/60">eco</span>
+<span class="text-xs font-medium text-stone-600">Organic Ingredients</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Sensory Gallery Section -->
+<section class="mt-32">
+<h2 class="text-4xl text-center mb-16 italic">The Artisanal Process</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+<div class="flex flex-col items-center text-center">
+<div class="w-24 h-24 rounded-full bg-surface-container-high mb-6 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-4xl">oven_gen</span>
+</div>
+<h4 class="font-serif text-xl mb-3">Slow Baked</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed">Our sponges are baked at low temperatures to ensure a moist, melt-in-the-mouth texture.</p>
+</div>
+<div class="flex flex-col items-center text-center">
+<div class="w-24 h-24 rounded-full bg-surface-container-high mb-6 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-4xl">nest_multi_room</span>
+</div>
+<h4 class="font-serif text-xl mb-3">Botanical Infusions</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed">We distill our own flower syrups in-house using organic petals and aromatics.</p>
+</div>
+<div class="flex flex-col items-center text-center">
+<div class="w-24 h-24 rounded-full bg-surface-container-high mb-6 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-4xl">auto_fix_high</span>
+</div>
+<h4 class="font-serif text-xl mb-3">Hand Finished</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed">Every cake is a unique canvas, decorated by hand with seasonal florals and fruits.</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-stone-100 w-full rounded-t-[2rem] mt-20">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12 px-12 py-20 max-w-7xl mx-auto">
+<div>
+<p class="font-serif italic text-xl mb-4 text-rose-950">Sonali Cakes</p>
+<p class="text-stone-600 text-xs font-sans uppercase tracking-widest leading-loose">
+                    © 2024 Sonali Cakes. Artisanal Confections &amp; Floral Design.
+                </p>
+</div>
+<div class="flex flex-col gap-4">
+<p class="text-xs font-sans uppercase tracking-widest font-bold mb-2">Shop</p>
+<a class="text-stone-600 text-xs uppercase tracking-widest hover:text-rose-800 transition-all" href="#">Contact</a>
+<a class="text-stone-600 text-xs uppercase tracking-widest hover:text-rose-800 transition-all" href="#">Shipping Policy</a>
+<a class="text-stone-600 text-xs uppercase tracking-widest hover:text-rose-800 transition-all" href="#">Privacy</a>
+</div>
+<div class="flex flex-col gap-4">
+<p class="text-xs font-sans uppercase tracking-widest font-bold mb-2">Social</p>
+<a class="text-stone-600 text-xs uppercase tracking-widest hover:text-rose-800 transition-all" href="#">Instagram</a>
+<a class="text-stone-600 text-xs uppercase tracking-widest hover:text-rose-800 transition-all" href="#">Facebook</a>
+</div>
+</div>
+</footer>
+</body></html>

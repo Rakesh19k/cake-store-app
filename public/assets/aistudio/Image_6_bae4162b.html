@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sonali Cakes | Artisanal Confections</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "on-error-container": "#93000a",
+                "surface-container-highest": "#ffdad2",
+                "inverse-on-surface": "#ffede9",
+                "primary-fixed-dim": "#ffb2bf",
+                "secondary-fixed-dim": "#e7bdb1",
+                "secondary-container": "#fed3c7",
+                "error-container": "#ffdad6",
+                "on-surface": "#2b1611",
+                "outline": "#827473",
+                "primary": "#8b4b58",
+                "on-background": "#2b1611",
+                "tertiary-fixed-dim": "#cdc6b8",
+                "on-secondary-fixed-variant": "#5d4037",
+                "on-secondary-container": "#795950",
+                "on-primary": "#ffffff",
+                "on-tertiary-fixed-variant": "#4b463c",
+                "on-secondary-fixed": "#2c160e",
+                "inverse-primary": "#ffb2bf",
+                "background": "#fff8f6",
+                "on-tertiary-fixed": "#1e1b13",
+                "surface-container-low": "#fff0ed",
+                "on-secondary": "#ffffff",
+                "tertiary": "#635e53",
+                "surface-container-lowest": "#ffffff",
+                "tertiary-container": "#d4cdbf",
+                "surface-container-high": "#ffe2db",
+                "on-primary-container": "#834451",
+                "surface-tint": "#8b4b58",
+                "on-surface-variant": "#504444",
+                "on-primary-fixed-variant": "#6f3441",
+                "surface": "#fff8f6",
+                "primary-container": "#ffbdc8",
+                "on-error": "#ffffff",
+                "on-tertiary-container": "#5b574c",
+                "surface-variant": "#ffdad2",
+                "on-tertiary": "#ffffff",
+                "secondary-fixed": "#ffdbd0",
+                "tertiary-fixed": "#e9e2d3",
+                "surface-container": "#ffe9e4",
+                "inverse-surface": "#432a25",
+                "secondary": "#77574d",
+                "outline-variant": "#d4c2c2",
+                "surface-bright": "#fff8f6",
+                "primary-fixed": "#ffd9de",
+                "surface-dim": "#f9d1c8",
+                "error": "#ba1a1a",
+                "on-primary-fixed": "#390917"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "fontFamily": {
+                "headline": ["Noto Serif"],
+                "body": ["Plus Jakarta Sans"],
+                "label": ["Plus Jakarta Sans"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .editorial-shadow {
+            box-shadow: 0 12px 32px rgba(43, 22, 17, 0.06);
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #2b1611;
+        }
+        h1, h2, h3 {
+            font-family: 'Noto Serif', serif;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background min-h-screen">
+<!-- TopNavBar -->
+<header class="sticky top-0 w-full z-50 bg-white/70 backdrop-blur-xl shadow-[0_12px_32px_rgba(43,22,17,0.06)]">
+<div class="flex justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto">
+<div class="text-2xl font-serif italic text-rose-900">Sonali Cakes</div>
+<div class="flex items-center gap-4">
+<button class="text-rose-900 transition-all active:scale-95">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+<button class="text-rose-900 transition-all active:scale-95 relative">
+<span class="material-symbols-outlined" data-icon="shopping_bag">shopping_bag</span>
+<span class="absolute -top-1 -right-1 bg-primary text-on-primary text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-bold">2</span>
+</button>
+<button class="md:hidden text-rose-900">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+</div>
+</div>
+</header>
+<main class="max-w-7xl mx-auto pb-24">
+<!-- Hero Section -->
+<section class="px-6 pt-8 pb-4">
+<h1 class="text-4xl font-serif tracking-tighter text-on-surface mb-2">Our Confections</h1>
+<p class="text-sm font-sans tracking-wide text-on-surface-variant max-w-xs">Artisanal cakes and bouquets, handcrafted daily in our sensory kitchen.</p>
+</section>
+<!-- Filters (Horizontal Scroll) -->
+<section class="px-6 py-4 overflow-x-auto flex gap-3 no-scrollbar">
+<button class="flex-shrink-0 px-6 py-2 bg-primary text-on-primary rounded-full text-sm font-medium tracking-wide ease-out duration-400 transition-all">All Cakes</button>
+<button class="flex-shrink-0 px-6 py-2 bg-surface-container-low text-on-secondary-container rounded-full text-sm font-medium tracking-wide hover:bg-stone-100 transition-all">Floral</button>
+<button class="flex-shrink-0 px-6 py-2 bg-surface-container-low text-on-secondary-container rounded-full text-sm font-medium tracking-wide hover:bg-stone-100 transition-all">Seasonal</button>
+<button class="flex-shrink-0 px-6 py-2 bg-surface-container-low text-on-secondary-container rounded-full text-sm font-medium tracking-wide hover:bg-stone-100 transition-all">Bouquets</button>
+<button class="flex-shrink-0 px-6 py-2 bg-surface-container-low text-on-secondary-container rounded-full text-sm font-medium tracking-wide hover:bg-stone-100 transition-all">Vegan</button>
+</section>
+<!-- Product Grid -->
+<section class="px-6 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-12 pt-8">
+<!-- Card 1 -->
+<div class="relative group">
+<div class="aspect-[4/5] rounded-xl overflow-hidden bg-surface-container-low mb-4">
+<img alt="Rose Petal Cake" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="Close-up of a sophisticated white tiered cake adorned with delicate edible rose petals and soft pink frosting, elegant morning light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGxwJr2LDo1w_FJ5okWR2hR-SWuElr2ZaCf-7BOXwsdIGglw5fqOCfC72mYagw3rWclUaKzdRQ6teW9lAf9wzynILpitrqnsuvKtvg0O4mQ7vuLd7PLTUa-KSQG3cGC-ATQh-M-8vC4EnuVbu1Bcft9SgswQkfnt1gxAi92MQwCDONWKkMmMODayBSpXZo6GvKZcbzFxLdSGqP-PqE5iBzIEBwytcLqawxlQwvX2Ew9fYUdyDNru2P7hmzhNK_eh5Fa49l8s4Y_FI"/>
+<div class="absolute top-4 left-4">
+<span class="px-3 py-1 bg-tertiary-container text-on-tertiary-container text-[10px] uppercase tracking-widest font-bold rounded-full">Best Seller</span>
+</div>
+</div>
+<div class="flex justify-between items-start">
+<div>
+<h3 class="text-xl font-serif text-on-surface">Rose &amp; Pistachio</h3>
+<p class="text-xs font-sans text-on-surface-variant uppercase tracking-widest">Floral Infusion</p>
+</div>
+<p class="text-lg font-medium text-primary">$64.00</p>
+</div>
+<button class="mt-4 w-full py-3 bg-secondary-container text-on-secondary-container rounded-lg text-sm font-semibold tracking-wide flex items-center justify-center gap-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+                    Quick Add
+                </button>
+</div>
+<!-- Card 2 -->
+<div class="relative group mt-8 md:mt-0">
+<div class="aspect-[4/5] rounded-xl overflow-hidden bg-surface-container-low mb-4">
+<img alt="Lavender Bouquet" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="Modern floral arrangement in a ceramic vase with wild lavender, eucalyptus leaves, and cream peonies on a textured linen surface" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA2RU6ATayNG3T_K7H4dCReitOGhEUmZMk4c63Vvw7vg8scXaGXroyJd-NNhysuQMrCMaYV704ecZhtLuu0EpDE9xhIyDCu02egMByOyt3qjw-B_3o08GxvB-OMG3RtKzpa-cs9CcHzrLYBCV0an_YbpZubRuBak2jvfodfVHUz_FGglFuGERx3iHdh0zrPMjNT75vOqmfrM6DEt-CR2bVSVZaL6wVBp4FI6if_6rGGCHrLt_7Kp2lQpW07UJ2COcMS2-sXaWQUC24"/>
+</div>
+<div class="flex justify-between items-start">
+<div>
+<h3 class="text-xl font-serif text-on-surface">Wild Meadow Bloom</h3>
+<p class="text-xs font-sans text-on-surface-variant uppercase tracking-widest">Hand-tied Bouquet</p>
+</div>
+<p class="text-lg font-medium text-primary">$48.00</p>
+</div>
+<button class="mt-4 w-full py-3 bg-secondary-container text-on-secondary-container rounded-lg text-sm font-semibold tracking-wide flex items-center justify-center gap-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+                    Quick Add
+                </button>
+</div>
+<!-- Card 3 -->
+<div class="relative group">
+<div class="aspect-[4/5] rounded-xl overflow-hidden bg-surface-container-low mb-4">
+<img alt="Chocolate Ganache" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="Rich dark chocolate ganache cake with gold leaf accents and fresh blackberries, dramatic moody lighting on a stone background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGBntp0euhqBXeFT7_n5A8lknyWDF3zBe1VDbUNUhU5lH6oQjG66NQMiKUaZto6xQuPJfp5wIaP0FEuRxorrPnUrsuHWzY-8npzxAlLxaJd5nfvdWLC1a21k7hcuFPWUiLEZt6aM0faCXsi37D4bU0BED9odVnl8CCivMB9hOkEcG_xhqjYxaTBIjVhaKpn4sDC4-8f6EZJhm7RVhCf0owYqlKr3Wku5d_g2wukL5MkWjZIpih9ENUkjVgCJP9MJ-N3Qp4dJE5t_c"/>
+</div>
+<div class="flex justify-between items-start">
+<div>
+<h3 class="text-xl font-serif text-on-surface">Midnight Ganache</h3>
+<p class="text-xs font-sans text-on-surface-variant uppercase tracking-widest">Indulgent Dark</p>
+</div>
+<p class="text-lg font-medium text-primary">$72.00</p>
+</div>
+<button class="mt-4 w-full py-3 bg-secondary-container text-on-secondary-container rounded-lg text-sm font-semibold tracking-wide flex items-center justify-center gap-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+                    Quick Add
+                </button>
+</div>
+<!-- Card 4 -->
+<div class="relative group mt-8 md:mt-0">
+<div class="aspect-[4/5] rounded-xl overflow-hidden bg-surface-container-low mb-4">
+<img alt="Lemon Elderflower" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="Light yellow sponge cake with lemon curd and elderflower buttercream frosting, topped with tiny edible yellow flowers and zest" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-hUo6ctJkHowPq7Et-9xLFtfxj7nY_Rc6ezBn7pRIgDmARl-KXmWuXdYE8YBDODdarqgw5EKf00rmiMG8U6lKwxha7adtSkUjQdcZEj86ZnIRVTPlLPXR0tswuLAZZv3u2Vrc0pdsXQ1nFy_M1VP7oq1KsL5UQOqLQgUzOhszDiRjFXPrIIdKITc8BvZuTEUpQwEbqOOZ6LtEh90Kgq4wG1tFgdPa9Elpu0rSQqvQmf1bQrhleX_ik_EBbAEfejEoW_067hcFpbU"/>
+<div class="absolute top-4 left-4">
+<span class="px-3 py-1 bg-tertiary-container text-on-tertiary-container text-[10px] uppercase tracking-widest font-bold rounded-full">New</span>
+</div>
+</div>
+<div class="flex justify-between items-start">
+<div>
+<h3 class="text-xl font-serif text-on-surface">Lemon Elderflower</h3>
+<p class="text-xs font-sans text-on-surface-variant uppercase tracking-widest">Summer Collection</p>
+</div>
+<p class="text-lg font-medium text-primary">$58.00</p>
+</div>
+<button class="mt-4 w-full py-3 bg-secondary-container text-on-secondary-container rounded-lg text-sm font-semibold tracking-wide flex items-center justify-center gap-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+                    Quick Add
+                </button>
+</div>
+</section>
+<!-- Pagination / Load More -->
+<div class="mt-20 px-6 flex justify-center">
+<button class="px-12 py-4 bg-primary text-on-primary rounded-xl font-sans font-semibold tracking-widest uppercase text-xs active:scale-95 transition-transform editorial-shadow">
+                Explore More Creations
+            </button>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full rounded-t-[2rem] mt-20 bg-stone-100">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12 px-12 py-20 max-w-7xl mx-auto">
+<div>
+<div class="font-serif italic text-xl mb-4 text-rose-950">Sonali Cakes</div>
+<p class="text-xs uppercase tracking-widest text-stone-600 leading-relaxed">
+                    © 2024 Sonali Cakes. Artisanal Confections &amp; Floral Design.
+                </p>
+</div>
+<div class="flex flex-col gap-3">
+<p class="font-sans text-xs uppercase tracking-[0.2em] font-bold text-rose-900 mb-2">Connect</p>
+<a class="text-xs uppercase tracking-widest text-stone-600 hover:text-rose-800 transition-all" href="#">Instagram</a>
+<a class="text-xs uppercase tracking-widest text-stone-600 hover:text-rose-800 transition-all" href="#">Facebook</a>
+</div>
+<div class="flex flex-col gap-3">
+<p class="font-sans text-xs uppercase tracking-[0.2em] font-bold text-rose-900 mb-2">Service</p>
+<a class="text-xs uppercase tracking-widest text-stone-600 hover:text-rose-800 transition-all" href="#">Shipping Policy</a>
+<a class="text-xs uppercase tracking-widest text-stone-600 hover:text-rose-800 transition-all" href="#">Privacy Policy</a>
+</div>
+</div>
+</footer>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-xl z-50 border-t border-transparent shadow-[0_-12px_32px_rgba(43,22,17,0.04)]">
+<div class="flex justify-around items-center h-16 px-4">
+<a class="flex flex-col items-center gap-1 text-rose-900" href="#">
+<span class="material-symbols-outlined" data-icon="grid_view" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<span class="text-[10px] font-bold tracking-widest uppercase">Shop</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-stone-500" href="#">
+<span class="material-symbols-outlined" data-icon="favorite">favorite</span>
+<span class="text-[10px] font-medium tracking-widest uppercase">Saved</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-stone-500" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="text-[10px] font-medium tracking-widest uppercase">Profile</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-stone-500" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="text-[10px] font-medium tracking-widest uppercase">More</span>
+</a>
+</div>
+</nav>
+<!-- FAB (Contextual for Product List) -->
+<button class="fixed bottom-24 right-6 w-14 h-14 bg-primary text-on-primary rounded-full flex items-center justify-center editorial-shadow active:scale-90 transition-transform z-40 md:hidden">
+<span class="material-symbols-outlined" data-icon="chat_bubble" style="font-variation-settings: 'FILL' 1;">chat_bubble</span>
+</button>
+</body></html>

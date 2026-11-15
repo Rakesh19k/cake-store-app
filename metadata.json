@@ -1,0 +1,6 @@
+{
+  "name": "Sonali Cakes",
+  "description": "Artisanal designer cakes, bento confections, and curated floral bouquets crafted daily.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
