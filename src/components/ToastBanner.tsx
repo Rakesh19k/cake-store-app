@@ -20,7 +20,7 @@ export function ToastBanner() {
   if (!toast) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-8 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md">
+    <div className="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md">
       <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-on-surface text-surface shadow-2xl">
         <div className="flex items-center gap-2.5 min-w-0">
           <CheckCircle2 className="w-4 h-4 text-primary-container shrink-0" />

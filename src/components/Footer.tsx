@@ -7,7 +7,7 @@ export function Footer() {
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
 
   return (
-    <footer className="w-full rounded-t-[2.5rem] bg-surface-container-low dark:bg-surface-container-lowest mt-20 pb-20 md:pb-0">
+    <footer className="w-full rounded-t-[2.5rem] bg-surface-container-low dark:bg-surface-container-lowest mt-20 pb-24 md:pb-0">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-10 px-6 md:px-12 py-16 max-w-7xl mx-auto">
         <div className="flex flex-col">
           <span className="font-serif italic text-xl mb-3 text-primary">Sonali Cakes</span>
