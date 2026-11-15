@@ -30,6 +30,18 @@
   --color-footer-dark-bg: #3d2822;
   --shadow-editorial: 0 12px 32px rgba(43, 22, 17, 0.06);
   --shadow-card: 0 20px 48px rgba(43, 22, 17, 0.05);
+  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(248, 242, 240, 0.56) 54%, rgba(255, 252, 251, 0.72) 100%);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -1.5px 2px rgba(43, 22, 17, 0.07),
+    inset 3px 0 8px rgba(255, 255, 255, 0.55),
+    inset -3px 0 8px rgba(43, 22, 17, 0.04),
+    0 0 0 1px rgba(43, 22, 17, 0.08),
+    0 16px 36px -12px rgba(43, 22, 17, 0.16),
+    0 4px 12px -4px rgba(43, 22, 17, 0.08);
+  --glass-pill-active: rgba(255, 255, 255, 0.78);
+  --glass-pill-hover: rgba(43, 22, 17, 0.05);
 }
 
 .dark {
@@ -61,6 +73,18 @@
   --color-footer-dark-bg: #0f0806;
   --shadow-editorial: 0 12px 32px rgba(0, 0, 0, 0.35);
   --shadow-card: 0 20px 48px rgba(0, 0, 0, 0.45);
+  --glass-bg: linear-gradient(180deg, rgba(52, 34, 30, 0.76) 0%, rgba(27, 17, 15, 0.62) 55%, rgba(40, 26, 23, 0.72) 100%);
+  --glass-border: rgba(255, 237, 233, 0.16);
+  --glass-shadow:
+    inset 0 1.5px 1px rgba(255, 245, 242, 0.24),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.48),
+    inset 3px 0 8px rgba(255, 224, 218, 0.08),
+    inset -3px 0 8px rgba(0, 0, 0, 0.28),
+    0 0 0 1px rgba(0, 0, 0, 0.42),
+    0 20px 42px -12px rgba(0, 0, 0, 0.65),
+    0 6px 16px -4px rgba(0, 0, 0, 0.4);
+  --glass-pill-active: rgba(255, 237, 233, 0.14);
+  --glass-pill-hover: rgba(255, 237, 233, 0.08);
 }
 
 @theme {
@@ -117,6 +141,25 @@
 
 .card-shadow {
   box-shadow: var(--shadow-card);
+}
+
+.liquid-glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+}
+
+.liquid-glass-active {
+  background: var(--glass-pill-active);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.liquid-glass-btn:hover {
+  background: var(--glass-pill-hover);
 }
 
 .no-scrollbar::-webkit-scrollbar {
