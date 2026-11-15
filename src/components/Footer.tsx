@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
-import { useAppDispatch } from '../store';
+import { useAppDispatch, useAppSelector } from '../store';
 import { setActiveCategory } from '../store/catalogSlice';
 
 export function Footer() {
   const dispatch = useAppDispatch();
+  const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
 
   return (
     <footer className="w-full rounded-t-[2.5rem] bg-surface-container-low dark:bg-surface-container-lowest mt-20 pb-20 md:pb-0">
@@ -52,12 +53,14 @@ export function Footer() {
           <h4 className="font-sans text-xs uppercase tracking-widest font-bold text-on-surface mb-1">
             Concierge
           </h4>
-          <Link
-            to="/track-order"
-            className="text-on-surface-variant text-xs uppercase tracking-widest hover:text-primary transition-colors w-fit"
-          >
-            Track Your Order
-          </Link>
+          {isAuthenticated && (
+            <Link
+              to="/track-order"
+              className="text-on-surface-variant text-xs uppercase tracking-widest hover:text-primary transition-colors w-fit"
+            >
+              Track Your Order
+            </Link>
+          )}
           <Link
             to="/login"
             className="text-on-surface-variant text-xs uppercase tracking-widest hover:text-primary transition-colors w-fit"

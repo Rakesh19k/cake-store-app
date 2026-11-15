@@ -176,8 +176,8 @@ export function LoginPage() {
                 >
                   Use Demo Number (9876543210)
                 </button>
-                <Link to="/track-order" className="hover:text-primary underline-offset-4 hover:underline">
-                  Track Guest Order
+                <Link to="/shop" className="hover:text-primary underline-offset-4 hover:underline">
+                  Explore Collection
                 </Link>
               </div>
             </form>

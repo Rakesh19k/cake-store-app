@@ -17,7 +17,11 @@ export function MobileBottomNav() {
       aria-label="Mobile Navigation"
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-surface/90 backdrop-blur-xl border-t border-outline-variant/20 shadow-[0_-8px_24px_rgba(43,22,17,0.06)] px-4"
     >
-      <div className="grid grid-cols-4 h-full max-w-md mx-auto">
+      <div
+        className={`grid h-full max-w-md mx-auto ${
+          isAuthenticated ? 'grid-cols-4' : 'grid-cols-3'
+        }`}
+      >
         <NavLink
           to="/shop"
           onClick={() => dispatch(setActiveCategory('All'))}
@@ -44,14 +48,16 @@ export function MobileBottomNav() {
           )}
         </NavLink>
 
-        <NavLink to="/track-order" className={itemClass}>
-          {({ isActive }) => (
-            <>
-              <Truck className="w-5 h-5" strokeWidth={isActive ? 2.25 : 1.75} />
-              <span className="text-[10px] uppercase tracking-wider leading-none">Track</span>
-            </>
-          )}
-        </NavLink>
+        {isAuthenticated && (
+          <NavLink to="/track-order" className={itemClass}>
+            {({ isActive }) => (
+              <>
+                <Truck className="w-5 h-5" strokeWidth={isActive ? 2.25 : 1.75} />
+                <span className="text-[10px] uppercase tracking-wider leading-none">Track</span>
+              </>
+            )}
+          </NavLink>
+        )}
 
         <NavLink to={isAuthenticated ? '/account' : '/login'} className={itemClass}>
           {({ isActive }) => (

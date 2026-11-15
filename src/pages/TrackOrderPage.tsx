@@ -48,11 +48,24 @@ export function TrackOrderPage() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
+  const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
   const orders = useAppSelector((s) => s.account.orders);
   const lastPlacedOrderId = useAppSelector((s) => s.account.lastPlacedOrderId);
   const profile = useAppSelector((s) => s.account.profile);
   const reviews = useAppSelector((s) => s.catalog.reviews);
   const products = useAppSelector((s) => s.catalog.products);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      const target = `${location.pathname}${location.hash || ''}`;
+      dispatch(
+        showToast({
+          message: 'Please sign in with your mobile number to track your orders.',
+        })
+      );
+      navigate(`/login?redirect=${encodeURIComponent(target)}`, { replace: true });
+    }
+  }, [isAuthenticated, location.pathname, location.hash, dispatch, navigate]);
 
   const resolvedId = orderId || lastPlacedOrderId || orders[0]?.id || '';
   const activeOrder =
@@ -236,6 +249,10 @@ export function TrackOrderPage() {
   };
 
   const stageIcons = [Sparkles, ChefHat, Flower2, Truck, PackageCheck];
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   return (
     <div className="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-14 pb-28 md:pb-16 space-y-10">

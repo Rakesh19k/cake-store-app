@@ -71,9 +71,11 @@ export function Navbar() {
             <NavLink to="/custom-orders" className={navLinkClass}>
               Custom Orders
             </NavLink>
-            <NavLink to="/track-order" className={navLinkClass}>
-              Track Order
-            </NavLink>
+            {isAuthenticated && (
+              <NavLink to="/track-order" className={navLinkClass}>
+                Track Order
+              </NavLink>
+            )}
             <NavLink to="/story" className={navLinkClass}>
               Our Story
             </NavLink>
@@ -150,9 +152,11 @@ export function Navbar() {
           <NavLink to="/custom-orders" className={navLinkClass}>
             Custom Orders
           </NavLink>
-          <NavLink to="/track-order" className={navLinkClass}>
-            Track Order
-          </NavLink>
+          {isAuthenticated && (
+            <NavLink to="/track-order" className={navLinkClass}>
+              Track Order
+            </NavLink>
+          )}
           <NavLink to="/story" className={navLinkClass}>
             Our Story
           </NavLink>

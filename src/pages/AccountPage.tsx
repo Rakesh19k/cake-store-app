@@ -81,10 +81,10 @@ export function AccountPage() {
               Sign In via Mobile OTP
             </Link>
             <Link
-              to="/track-order"
+              to="/shop"
               className="px-7 py-3.5 bg-secondary-container text-on-secondary-container rounded-xl font-semibold text-sm"
             >
-              Track an Order
+              Explore Collection
             </Link>
           </div>
         </div>

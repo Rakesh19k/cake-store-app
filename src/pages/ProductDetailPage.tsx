@@ -568,10 +568,12 @@ export function ProductDetailPage() {
                 your Order Tracking page as soon as your delivery is marked completed.
               </p>
               <Link
-                to="/track-order"
+                to={isAuthenticated ? '/track-order' : '/login?redirect=/track-order'}
                 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-primary hover:underline pt-1"
               >
-                <span>Go to Order Tracking</span>
+                <span>
+                  {isAuthenticated ? 'Go to Order Tracking' : 'Sign In to Track & Rate Orders'}
+                </span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
