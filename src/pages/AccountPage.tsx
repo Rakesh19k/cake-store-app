@@ -53,6 +53,7 @@ export function AccountPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
+  const authReady = useAppSelector((s) => s.account.auth.authReady);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
   const profile = useAppSelector((s) => s.account.profile);
   const orders = useAppSelector((s) => s.account.orders);
@@ -84,6 +85,10 @@ export function AccountPage() {
     setCity(profile.city || '');
     setPostalCode((profile.postalCode || '').replace(/\D/g, '').slice(0, 6));
   }, [profile]);
+
+  if (!authReady) {
+    return <div className="min-h-[65vh]" aria-hidden="true" />;
+  }
 
   if (!isAuthenticated) {
     return (

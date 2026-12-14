@@ -12,6 +12,7 @@ export function Navbar() {
   const isSearchOpen = useAppSelector((s) => s.ui.isSearchOpen);
   const searchQuery = useAppSelector((s) => s.catalog.searchQuery);
   const cartItems = useAppSelector((s) => s.cart.items);
+  const authReady = useAppSelector((s) => s.account.auth.authReady);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
   const totalCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const [localQuery, setLocalQuery] = useState(searchQuery);
@@ -123,14 +124,16 @@ export function Navbar() {
               </button>
             )}
 
-            <Link
-              to={isAuthenticated ? '/account' : '/login'}
-              aria-label={isAuthenticated ? 'Account profile' : 'Sign in with Google'}
-              className="hidden sm:inline-flex items-center justify-center gap-1.5 h-10 px-4 ml-1 rounded-full bg-on-surface text-surface font-semibold text-xs tracking-wide shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_12px_rgba(0,0,0,0.16)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_14px_rgba(0,0,0,0.4)] hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>{isAuthenticated ? 'Account' : 'Sign In'}</span>
-            </Link>
+            {authReady && (
+              <Link
+                to={isAuthenticated ? '/account' : '/login'}
+                aria-label={isAuthenticated ? 'Account profile' : 'Sign in with Google'}
+                className="hidden sm:inline-flex items-center justify-center gap-1.5 h-10 px-4 ml-1 rounded-full bg-on-surface text-surface font-semibold text-xs tracking-wide shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_12px_rgba(0,0,0,0.16)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_14px_rgba(0,0,0,0.4)] hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>{isAuthenticated ? 'Account' : 'Sign In'}</span>
+              </Link>
+            )}
           </div>
         </div>
 

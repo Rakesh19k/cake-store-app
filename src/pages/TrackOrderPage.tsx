@@ -50,6 +50,7 @@ export function TrackOrderPage() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
+  const authReady = useAppSelector((s) => s.account.auth.authReady);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
   const orders = useAppSelector((s) => s.account.orders);
   const loadingOrders = useAppSelector((s) => s.account.loadingOrders);
@@ -61,6 +62,7 @@ export function TrackOrderPage() {
   const products = useAppSelector((s) => s.catalog.products);
 
   useEffect(() => {
+    if (!authReady) return;
     if (!isAuthenticated) {
       const target = `${location.pathname}${location.hash || ''}`;
       dispatch(
@@ -70,7 +72,7 @@ export function TrackOrderPage() {
       );
       navigate(`/login?redirect=${encodeURIComponent(target)}`, { replace: true });
     }
-  }, [isAuthenticated, location.pathname, location.hash, dispatch, navigate]);
+  }, [authReady, isAuthenticated, location.pathname, location.hash, dispatch, navigate]);
 
   const normalizedRouteId = orderId ? orderId.replace(/^#/, '').toLowerCase() : '';
   const resolvedId = normalizedRouteId || lastPlacedOrderId?.replace(/^#/, '') || orders[0]?.id || '';
@@ -336,6 +338,10 @@ export function TrackOrderPage() {
   };
 
   const stageIcons = [Sparkles, ChefHat, Flower2, Truck, PackageCheck];
+
+  if (!authReady) {
+    return <div className="min-h-[65vh]" aria-hidden="true" />;
+  }
 
   if (!isAuthenticated) {
     return null;

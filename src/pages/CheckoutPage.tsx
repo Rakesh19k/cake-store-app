@@ -68,6 +68,7 @@ export function CheckoutPage() {
   const cartItems = useAppSelector((s) => s.cart.items);
   const promoDiscount = useAppSelector((s) => s.cart.promoDiscount);
   const profile = useAppSelector((s) => s.account.profile);
+  const authReady = useAppSelector((s) => s.account.auth.authReady);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
   const placingOrder = useAppSelector((s) => s.account.placingOrder);
   const config = useAppSelector((s) => s.account.config);
@@ -114,7 +115,7 @@ export function CheckoutPage() {
   }, [profile]);
 
   useEffect(() => {
-    if (confirmedOrder) return;
+    if (confirmedOrder || !authReady) return;
 
     if (cartItems.length === 0) {
       dispatch(
@@ -134,12 +135,16 @@ export function CheckoutPage() {
       );
       navigate('/login?redirect=/bag', { replace: true });
     }
-  }, [cartItems.length, isAuthenticated, confirmedOrder, dispatch, navigate]);
+  }, [authReady, cartItems.length, isAuthenticated, confirmedOrder, dispatch, navigate]);
 
   const subtotal = cartItems.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
   const configuredFee = config?.deliveryFee ?? 12;
   const deliveryFee = cartItems.length > 0 ? configuredFee : 0;
   const total = Math.max(0, subtotal + deliveryFee - promoDiscount);
+
+  if (!authReady) {
+    return <div className="min-h-[65vh]" aria-hidden="true" />;
+  }
 
   if (!confirmedOrder && (cartItems.length === 0 || !isAuthenticated)) {
     return null;

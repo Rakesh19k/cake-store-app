@@ -21,6 +21,7 @@ export function BagPage() {
   const items = useAppSelector((s) => s.cart.items);
   const promoDiscount = useAppSelector((s) => s.cart.promoDiscount);
   const products = useAppSelector((s) => s.catalog.products);
+  const authReady = useAppSelector((s) => s.account.auth.authReady);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
   const profile = useAppSelector((s) => s.account.profile);
 
@@ -31,6 +32,10 @@ export function BagPage() {
   const deliveryFee = items.length > 0 ? configuredFee : 0;
   const total = Math.max(0, subtotal + deliveryFee - promoDiscount);
   const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  if (!authReady) {
+    return <div className="min-h-[65vh]" aria-hidden="true" />;
+  }
 
   if (!isAuthenticated) {
     return (

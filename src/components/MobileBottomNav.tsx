@@ -5,6 +5,7 @@ import { setActiveCategory } from '../store/catalogSlice';
 
 export function MobileBottomNav() {
   const dispatch = useAppDispatch();
+  const authReady = useAppSelector((s) => s.account.auth.authReady);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
 
   const itemClass = ({ isActive }: { isActive: boolean }) =>
@@ -76,7 +77,7 @@ export function MobileBottomNav() {
               </NavLink>
             )}
 
-            <NavLink to={isAuthenticated ? '/account' : '/login'} className={itemClass}>
+            <NavLink to={isAuthenticated || !authReady ? '/account' : '/login'} className={itemClass}>
               {({ isActive }) => (
                 <>
                   <User
@@ -84,7 +85,7 @@ export function MobileBottomNav() {
                     strokeWidth={isActive ? 2.25 : 1.75}
                   />
                   <span className="text-[10px] uppercase tracking-wider leading-none">
-                    {isAuthenticated ? 'Account' : 'Sign In'}
+                    {!authReady ? 'Account' : isAuthenticated ? 'Account' : 'Sign In'}
                   </span>
                 </>
               )}

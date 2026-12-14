@@ -185,6 +185,8 @@ async function syncSignedInUserInternal(params: {
   let syncedToAdmin = false;
 
   try {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 8000);
     const res = await fetch('/api/auth/google', {
       method: 'POST',
       headers: {
@@ -200,7 +202,8 @@ async function syncSignedInUserInternal(params: {
         postalCode: fsProfile.postalCode || undefined,
         orderIds,
       }),
-    });
+      signal: controller.signal,
+    }).finally(() => window.clearTimeout(timeoutId));
 
     if (res.ok) {
       const data = (await res.json()) as {

@@ -1,4 +1,5 @@
 import { onAuthStateChanged } from 'firebase/auth';
+import { Loader2 } from 'lucide-react';
 import { Component, ErrorInfo, ReactNode, useEffect } from 'react';
 import { Provider } from 'react-redux';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
@@ -77,6 +78,7 @@ function ScrollToTop() {
 function AppShell() {
   const dispatch = useAppDispatch();
   const theme = useAppSelector((s) => s.ui.theme);
+  const authReady = useAppSelector((s) => s.account.auth.authReady);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
 
   useEffect(() => {
@@ -122,32 +124,64 @@ function AppShell() {
     }
   }, [dispatch, isAuthenticated]);
 
+  const showSessionLoader = !authReady;
+
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface">
-      <ScrollToTop />
-      <Navbar />
-      <main className="flex-1">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/shop" element={<CollectionPage />} />
-          <Route path="/bouquets" element={<CollectionPage initialCategory="Bouquets" />} />
-          <Route path="/product/:slug" element={<ProductDetailPage />} />
-          <Route path="/bag" element={<BagPage />} />
-          <Route path="/checkout" element={<CheckoutPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/track-order" element={<TrackOrderPage />} />
-          <Route path="/track-order/:orderId" element={<TrackOrderPage />} />
-          <Route path="/account" element={<AccountPage />} />
-          <Route path="/custom-orders" element={<CustomOrdersPage />} />
-          <Route path="/story" element={<OurStoryPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-      <Footer />
-      <MobileBottomNav />
-      <CartDrawer />
-      <ToastBanner />
-    </div>
+    <>
+      <div
+        aria-hidden={showSessionLoader}
+        className={`min-h-screen flex flex-col bg-surface text-on-surface transition-all duration-200 ${
+          showSessionLoader ? 'blur-md pointer-events-none select-none' : ''
+        }`}
+      >
+        <ScrollToTop />
+        <Navbar />
+        <main className="flex-1">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/shop" element={<CollectionPage />} />
+            <Route path="/bouquets" element={<CollectionPage initialCategory="Bouquets" />} />
+            <Route path="/product/:slug" element={<ProductDetailPage />} />
+            <Route path="/bag" element={<BagPage />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/track-order" element={<TrackOrderPage />} />
+            <Route path="/track-order/:orderId" element={<TrackOrderPage />} />
+            <Route path="/account" element={<AccountPage />} />
+            <Route path="/custom-orders" element={<CustomOrdersPage />} />
+            <Route path="/story" element={<OurStoryPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+        <Footer />
+        <MobileBottomNav />
+        <CartDrawer />
+        <ToastBanner />
+      </div>
+
+      {showSessionLoader && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-surface/65 backdrop-blur-md px-5"
+        >
+          <div className="max-w-sm w-full rounded-[2rem] bg-surface-container-lowest/95 border border-outline-variant/30 card-shadow px-8 py-9 text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-surface-container-low text-primary mx-auto flex items-center justify-center">
+              <Loader2 className="w-6 h-6 animate-spin" />
+            </div>
+            <div className="space-y-1.5">
+              <p className="font-serif text-2xl text-on-surface tracking-tight">
+                Sonali Cakes
+              </p>
+              <p className="text-sm text-on-surface-variant">
+                Loading your account details...
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 

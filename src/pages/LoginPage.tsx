@@ -36,6 +36,7 @@ export function LoginPage() {
   const searchParams = new URLSearchParams(location.search);
   const redirectTarget = searchParams.get('redirect') || '/account';
 
+  const authReady = useAppSelector((s) => s.account.auth.authReady);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
   const signingIn = useAppSelector((s) => s.account.auth.signingIn);
   const authError = useAppSelector((s) => s.account.auth.authError);
@@ -44,10 +45,10 @@ export function LoginPage() {
   const showcaseProduct = products.find((p) => p.image) || products[0];
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (authReady && isAuthenticated) {
       navigate(redirectTarget, { replace: true });
     }
-  }, [isAuthenticated, navigate, redirectTarget]);
+  }, [authReady, isAuthenticated, navigate, redirectTarget]);
 
   const handleGoogleLogin = async () => {
     if (signingIn) return;
@@ -65,6 +66,10 @@ export function LoginPage() {
       dispatch(showToast({ message: msg }));
     }
   };
+
+  if (!authReady) {
+    return <div className="min-h-[65vh]" aria-hidden="true" />;
+  }
 
   return (
     <div className="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-16 pb-28 md:pb-16">
