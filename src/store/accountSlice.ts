@@ -120,6 +120,9 @@ export interface CreateOrderPayload {
   discount: number;
   total: number;
   specialInstructions?: string;
+  orderCreatedAt?: string;
+  orderDate?: string;
+  orderTime?: string;
   items: Array<{
     productId: string;
     name: string;

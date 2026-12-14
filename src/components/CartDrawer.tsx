@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../store';
 import { removeFromCart, updateQuantity } from '../store/cartSlice';
 import { setCartOpen, showToast } from '../store/uiSlice';
+import { getRemainingStockForProduct } from '../utils/stock';
 import { ArtisanImage } from './ArtisanImage';
 
 export function CartDrawer() {
@@ -10,6 +11,7 @@ export function CartDrawer() {
   const navigate = useNavigate();
   const isOpen = useAppSelector((s) => s.ui.isCartOpen);
   const items = useAppSelector((s) => s.cart.items);
+  const products = useAppSelector((s) => s.catalog.products);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
 
   if (!isOpen || !isAuthenticated) return null;
@@ -92,71 +94,100 @@ export function CartDrawer() {
               </button>
             </div>
           ) : (
-            items.map((item) => (
-              <div
-                key={item.cartItemId}
-                className="flex gap-4 p-4 rounded-2xl bg-surface-container-lowest editorial-shadow"
-              >
-                <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-surface-container-low">
-                  <ArtisanImage
-                    src={item.image}
-                    alt={item.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex justify-between items-start gap-2">
-                    <h4 className="font-serif text-base text-on-surface truncate">{item.name}</h4>
-                    <button
-                      type="button"
-                      onClick={() => dispatch(removeFromCart(item.cartItemId))}
-                      aria-label={`Remove ${item.name}`}
-                      className="text-on-surface-variant hover:text-primary p-1 cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+            items.map((item) => {
+              const matchedProduct = products.find((p) => p.id === item.productId);
+              const stockInfo = getRemainingStockForProduct(items, matchedProduct);
+              const canIncrease = stockInfo.remaining === null || stockInfo.remaining > 0;
+              return (
+                <div
+                  key={item.cartItemId}
+                  className="flex gap-4 p-4 rounded-2xl bg-surface-container-lowest editorial-shadow"
+                >
+                  <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-surface-container-low">
+                    <ArtisanImage
+                      src={item.image}
+                      alt={item.name}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
-                  <p className="text-xs text-on-surface-variant mt-0.5 truncate">
-                    {item.sizeLabel} · {item.flavour}
-                  </p>
-                  {item.customMessage && (
-                    <p className="text-xs italic text-primary mt-1 truncate">
-                      Plaque: &ldquo;{item.customMessage}&rdquo;
-                    </p>
-                  )}
-                  <div className="flex items-center justify-between mt-3">
-                    <div className="inline-flex items-center rounded-lg bg-surface-container-low">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex justify-between items-start gap-2">
+                      <h4 className="font-serif text-base text-on-surface truncate">{item.name}</h4>
                       <button
                         type="button"
-                        onClick={() =>
-                          dispatch(updateQuantity({ cartItemId: item.cartItemId, delta: -1 }))
-                        }
-                        aria-label="Decrease quantity"
-                        className="w-8 h-8 flex items-center justify-center text-on-surface hover:text-primary cursor-pointer"
+                        onClick={() => dispatch(removeFromCart(item.cartItemId))}
+                        aria-label={`Remove ${item.name}`}
+                        className="text-on-surface-variant hover:text-primary p-1 cursor-pointer"
                       >
-                        <Minus className="w-3.5 h-3.5" />
-                      </button>
-                      <span className="px-2.5 text-xs font-semibold tabular-nums">
-                        {item.quantity}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          dispatch(updateQuantity({ cartItemId: item.cartItemId, delta: 1 }))
-                        }
-                        aria-label="Increase quantity"
-                        className="w-8 h-8 flex items-center justify-center text-on-surface hover:text-primary cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <span className="font-semibold text-sm text-primary tabular-nums">
-                      ${(item.unitPrice * item.quantity).toFixed(2)}
-                    </span>
+                    <p className="text-xs text-on-surface-variant mt-0.5 truncate">
+                      {item.sizeLabel} · {item.flavour}
+                    </p>
+                    {item.customMessage && (
+                      <p className="text-xs italic text-primary mt-1 truncate">
+                        Plaque: &ldquo;{item.customMessage}&rdquo;
+                      </p>
+                    )}
+                    {stockInfo.stockLimit !== null && (
+                      <p className="text-[11px] text-on-surface-variant mt-1 tabular-nums">
+                        {stockInfo.remaining === 0
+                          ? `Max stock (${stockInfo.stockLimit}) in bag`
+                          : stockInfo.stockLimit <= 5
+                            ? `Only ${stockInfo.remaining} more left (${stockInfo.stockLimit} in stock)`
+                            : null}
+                      </p>
+                    )}
+                    <div className="flex items-center justify-between mt-3">
+                      <div className="inline-flex items-center rounded-lg bg-surface-container-low">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            dispatch(updateQuantity({ cartItemId: item.cartItemId, delta: -1 }))
+                          }
+                          aria-label="Decrease quantity"
+                          className="w-8 h-8 flex items-center justify-center text-on-surface hover:text-primary cursor-pointer"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="px-2.5 text-xs font-semibold tabular-nums">
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={!canIncrease}
+                          onClick={() => {
+                            if (!canIncrease) {
+                              dispatch(
+                                showToast({
+                                  message: `Only ${stockInfo.stockLimit} unit${stockInfo.stockLimit === 1 ? '' : 's'} of ${item.name} available.`,
+                                })
+                              );
+                              return;
+                            }
+                            dispatch(
+                              updateQuantity({
+                                cartItemId: item.cartItemId,
+                                delta: 1,
+                                maxStock: stockInfo.stockLimit,
+                              })
+                            );
+                          }}
+                          aria-label="Increase quantity"
+                          className="w-8 h-8 flex items-center justify-center text-on-surface hover:text-primary cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <span className="font-semibold text-sm text-primary tabular-nums">
+                        ${(item.unitPrice * item.quantity).toFixed(2)}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 

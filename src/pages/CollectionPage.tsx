@@ -14,6 +14,7 @@ import {
 } from '../store/catalogSlice';
 import { showToast } from '../store/uiSlice';
 import { Product } from '../types';
+import { getRemainingStockForProduct } from '../utils/stock';
 import { validateEmail } from '../utils/validation';
 
 const FILTER_OPTIONS: { value: CategoryFilter; label: string }[] = [
@@ -39,6 +40,7 @@ export function CollectionPage({ initialCategory }: CollectionPageProps) {
   const activeCategory = useAppSelector((s) => s.catalog.activeCategory);
   const searchQuery = useAppSelector((s) => s.catalog.searchQuery);
   const wishlistIds = useAppSelector((s) => s.catalog.wishlistIds);
+  const cartItems = useAppSelector((s) => s.cart.items);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
   const newsletterSubscribed = useAppSelector((s) => s.account.newsletterSubscribed);
   const [journalEmail, setJournalEmail] = useState('');
@@ -87,8 +89,17 @@ export function CollectionPage({ initialCategory }: CollectionPageProps) {
       navigate('/login?redirect=/shop');
       return;
     }
-    if (product.inStock === false) {
+    const stockInfo = getRemainingStockForProduct(cartItems, product);
+    if (stockInfo.isOutOfStock) {
       dispatch(showToast({ message: `${product.name} is currently out of stock.` }));
+      return;
+    }
+    if (stockInfo.isMaxedInBag) {
+      dispatch(
+        showToast({
+          message: `Only ${stockInfo.stockLimit} unit${stockInfo.stockLimit === 1 ? '' : 's'} of ${product.name} available in stock.`,
+        })
+      );
       return;
     }
     const defaultSize = product.sizes[0];
@@ -103,6 +114,7 @@ export function CollectionPage({ initialCategory }: CollectionPageProps) {
         servings: defaultSize.servings,
         unitPrice: product.price + defaultSize.priceDelta,
         quantity: 1,
+        maxStock: stockInfo.stockLimit,
       })
     );
     dispatch(
@@ -269,11 +281,18 @@ export function CollectionPage({ initialCategory }: CollectionPageProps) {
                     <p className="text-on-surface-variant text-sm mb-6">{bentoSide.subtitle}</p>
                     <button
                       type="button"
-                      disabled={bentoSide.inStock === false}
+                      disabled={
+                        bentoSide.inStock === false ||
+                        getRemainingStockForProduct(cartItems, bentoSide).isMaxedInBag
+                      }
                       onClick={() => handleQuickAdd(bentoSide)}
-                      className="w-full py-3.5 bg-secondary-container text-on-secondary-container rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-primary hover:text-on-primary transition-colors cursor-pointer disabled:opacity-45"
+                      className="w-full py-3.5 bg-secondary-container text-on-secondary-container rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-primary hover:text-on-primary transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                     >
-                      {bentoSide.inStock === false ? 'Out of Stock' : 'Add to Bag'}
+                      {bentoSide.inStock === false
+                        ? 'Out of Stock'
+                        : getRemainingStockForProduct(cartItems, bentoSide).isMaxedInBag
+                          ? 'Max in Bag'
+                          : 'Add to Bag'}
                     </button>
                   </div>
                 </div>
@@ -305,11 +324,18 @@ export function CollectionPage({ initialCategory }: CollectionPageProps) {
                       </span>
                       <button
                         type="button"
-                        disabled={bentoMini1.inStock === false}
+                        disabled={
+                          bentoMini1.inStock === false ||
+                          getRemainingStockForProduct(cartItems, bentoMini1).isMaxedInBag
+                        }
                         onClick={() => handleQuickAdd(bentoMini1)}
-                        className="text-xs font-bold text-primary hover:underline cursor-pointer disabled:opacity-40"
+                        className="text-xs font-bold text-primary hover:underline cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        {bentoMini1.inStock === false ? 'Sold Out' : '+ Add'}
+                        {bentoMini1.inStock === false
+                          ? 'Sold Out'
+                          : getRemainingStockForProduct(cartItems, bentoMini1).isMaxedInBag
+                            ? 'Maxed'
+                            : '+ Add'}
                       </button>
                     </div>
                   </div>
@@ -342,11 +368,18 @@ export function CollectionPage({ initialCategory }: CollectionPageProps) {
                       </span>
                       <button
                         type="button"
-                        disabled={bentoMini2.inStock === false}
+                        disabled={
+                          bentoMini2.inStock === false ||
+                          getRemainingStockForProduct(cartItems, bentoMini2).isMaxedInBag
+                        }
                         onClick={() => handleQuickAdd(bentoMini2)}
-                        className="text-xs font-bold text-primary hover:underline cursor-pointer disabled:opacity-40"
+                        className="text-xs font-bold text-primary hover:underline cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        {bentoMini2.inStock === false ? 'Sold Out' : '+ Add'}
+                        {bentoMini2.inStock === false
+                          ? 'Sold Out'
+                          : getRemainingStockForProduct(cartItems, bentoMini2).isMaxedInBag
+                            ? 'Maxed'
+                            : '+ Add'}
                       </button>
                     </div>
                   </div>
@@ -403,11 +436,18 @@ export function CollectionPage({ initialCategory }: CollectionPageProps) {
                       </span>
                       <button
                         type="button"
-                        disabled={bentoRow1.inStock === false}
+                        disabled={
+                          bentoRow1.inStock === false ||
+                          getRemainingStockForProduct(cartItems, bentoRow1).isMaxedInBag
+                        }
                         onClick={() => handleQuickAdd(bentoRow1)}
-                        className="text-xs font-bold text-primary hover:underline cursor-pointer disabled:opacity-40"
+                        className="text-xs font-bold text-primary hover:underline cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        {bentoRow1.inStock === false ? 'Sold Out' : '+ Add'}
+                        {bentoRow1.inStock === false
+                          ? 'Sold Out'
+                          : getRemainingStockForProduct(cartItems, bentoRow1).isMaxedInBag
+                            ? 'Maxed'
+                            : '+ Add'}
                       </button>
                     </div>
                   </div>
@@ -440,11 +480,18 @@ export function CollectionPage({ initialCategory }: CollectionPageProps) {
                       </span>
                       <button
                         type="button"
-                        disabled={bentoRow2.inStock === false}
+                        disabled={
+                          bentoRow2.inStock === false ||
+                          getRemainingStockForProduct(cartItems, bentoRow2).isMaxedInBag
+                        }
                         onClick={() => handleQuickAdd(bentoRow2)}
-                        className="text-xs font-bold text-primary hover:underline cursor-pointer disabled:opacity-40"
+                        className="text-xs font-bold text-primary hover:underline cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        {bentoRow2.inStock === false ? 'Sold Out' : '+ Add'}
+                        {bentoRow2.inStock === false
+                          ? 'Sold Out'
+                          : getRemainingStockForProduct(cartItems, bentoRow2).isMaxedInBag
+                            ? 'Maxed'
+                            : '+ Add'}
                       </button>
                     </div>
                   </div>
@@ -486,7 +533,9 @@ export function CollectionPage({ initialCategory }: CollectionPageProps) {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-10">
                 {filteredProducts.map((product) => {
                   const isWished = wishlistIds.includes(product.id);
-                  const outOfStock = product.inStock === false;
+                  const stockInfo = getRemainingStockForProduct(cartItems, product);
+                  const outOfStock = stockInfo.isOutOfStock;
+                  const maxedInBag = stockInfo.isMaxedInBag;
                   return (
                     <article key={product.id} className="group flex flex-col">
                       <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-surface-container-low mb-4">
@@ -524,6 +573,13 @@ export function CollectionPage({ initialCategory }: CollectionPageProps) {
                               {product.name}
                             </h3>
                           </Link>
+                          {!outOfStock && stockInfo.stockLimit !== null && stockInfo.stockLimit <= 5 && (
+                            <p className="text-[11px] text-primary font-medium mt-0.5 tabular-nums">
+                              {stockInfo.remaining === 0
+                                ? `All ${stockInfo.stockLimit} in bag`
+                                : `${stockInfo.remaining} left of ${stockInfo.stockLimit}`}
+                            </p>
+                          )}
                         </div>
                         <span className="text-base font-semibold text-primary tabular-nums shrink-0">
                           ${product.price.toFixed(2)}
@@ -532,12 +588,18 @@ export function CollectionPage({ initialCategory }: CollectionPageProps) {
 
                       <button
                         type="button"
-                        disabled={outOfStock}
+                        disabled={outOfStock || maxedInBag}
                         onClick={() => handleQuickAdd(product)}
                         className="mt-auto w-full py-3 bg-secondary-container text-on-secondary-container rounded-xl text-sm font-semibold tracking-wide flex items-center justify-center gap-1.5 hover:bg-primary hover:text-on-primary active:scale-[0.98] transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                       >
                         <Plus className="w-4 h-4" />
-                        <span>{outOfStock ? 'Out of Stock' : 'Quick Add'}</span>
+                        <span>
+                          {outOfStock
+                            ? 'Out of Stock'
+                            : maxedInBag
+                              ? `Max in Bag (${stockInfo.stockLimit})`
+                              : 'Quick Add'}
+                        </span>
                       </button>
                     </article>
                   );

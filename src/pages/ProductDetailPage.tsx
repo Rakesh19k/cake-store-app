@@ -4,7 +4,9 @@ import {
   ChevronRight,
   Heart,
   Leaf,
+  Minus,
   PackageCheck,
+  Plus,
   Sparkles,
   Star,
   Truck,
@@ -19,6 +21,7 @@ import { addToCart } from '../store/cartSlice';
 import { setActiveCategory, toggleWishlist } from '../store/catalogSlice';
 import { setCartOpen, showToast } from '../store/uiSlice';
 import { getMinDateString, validateDateMinDays } from '../utils/validation';
+import { getRemainingStockForProduct } from '../utils/stock';
 
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -29,6 +32,7 @@ export function ProductDetailPage() {
   const loadingProducts = useAppSelector((s) => s.catalog.loading);
   const allReviews = useAppSelector((s) => s.catalog.reviews);
   const wishlistIds = useAppSelector((s) => s.catalog.wishlistIds);
+  const cartItems = useAppSelector((s) => s.cart.items);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
 
   const product = products.find((p) => p.slug === slug) || products[0];
@@ -36,6 +40,7 @@ export function ProductDetailPage() {
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [selectedFlavour, setSelectedFlavour] = useState(product?.flavours[0] || 'Signature');
   const [selectedSizeId, setSelectedSizeId] = useState(product?.sizes[0]?.id || 'standard');
+  const [selectedQty, setSelectedQty] = useState(1);
   const [customMessage, setCustomMessage] = useState('');
   const [pickupDate, setPickupDate] = useState('');
   const [pickupDateError, setPickupDateError] = useState<string | null>(null);
@@ -47,6 +52,7 @@ export function ProductDetailPage() {
     setSelectedImageIdx(0);
     setSelectedFlavour(product.flavours[0] || 'Signature');
     setSelectedSizeId(product.sizes[0]?.id || 'standard');
+    setSelectedQty(1);
     setCustomMessage('');
     setPickupDateError(null);
   }, [product]);
@@ -122,8 +128,13 @@ export function ProductDetailPage() {
   const resolvedSizeLabel = selectedSize.rawLabel || selectedSize.label;
   const computedPrice = product.price + selectedSize.priceDelta;
   const isWished = wishlistIds.includes(product.id);
-  const isOutOfStock = product.inStock === false || product.stockStatus === 'out_of_stock';
-  const isLowStock = !isOutOfStock && product.stockStatus === 'low_stock';
+  const stockInfo = getRemainingStockForProduct(cartItems, product);
+  const isOutOfStock = stockInfo.isOutOfStock;
+  const isMaxedInBag = stockInfo.isMaxedInBag;
+  const isLowStock =
+    !isOutOfStock && (product.stockStatus === 'low_stock' || (stockInfo.stockLimit !== null && stockInfo.stockLimit <= 5));
+  const maxAddableQty = stockInfo.remaining === null ? 99 : Math.max(0, stockInfo.remaining);
+  const effectiveQty = maxAddableQty > 0 ? Math.min(selectedQty, maxAddableQty) : 0;
 
   const handleAddToBag = () => {
     if (!isAuthenticated) {
@@ -139,6 +150,14 @@ export function ProductDetailPage() {
       dispatch(showToast({ message: `${product.name} is currently sold out.` }));
       return;
     }
+    if (isMaxedInBag || effectiveQty <= 0) {
+      dispatch(
+        showToast({
+          message: `Only ${stockInfo.stockLimit} unit${stockInfo.stockLimit === 1 ? '' : 's'} available and already in your bag.`,
+        })
+      );
+      return;
+    }
     dispatch(
       addToCart({
         productId: product.id,
@@ -149,12 +168,14 @@ export function ProductDetailPage() {
         sizeLabel: resolvedSizeLabel,
         servings: selectedSize.servings,
         unitPrice: computedPrice,
-        quantity: 1,
+        quantity: effectiveQty,
         customMessage: customMessage.trim() || undefined,
+        maxStock: stockInfo.stockLimit,
       })
     );
+    setSelectedQty(1);
     dispatch(setCartOpen(true));
-    dispatch(showToast({ message: `${product.name} added to your bag.` }));
+    dispatch(showToast({ message: `${effectiveQty} × ${product.name} added to your bag.` }));
   };
 
   const proceedWithProductCheckout = () => {
@@ -171,6 +192,19 @@ export function ProductDetailPage() {
       dispatch(showToast({ message: `${product.name} is currently sold out.` }));
       return;
     }
+    if (isMaxedInBag || effectiveQty <= 0) {
+      if (stockInfo.inBag > 0) {
+        dispatch(
+          showToast({
+            message: `All ${stockInfo.stockLimit} available unit${stockInfo.stockLimit === 1 ? '' : 's'} already in your bag. Proceeding to checkout.`,
+          })
+        );
+        navigate('/checkout');
+        return;
+      }
+      dispatch(showToast({ message: `${product.name} has no remaining stock.` }));
+      return;
+    }
     dispatch(
       addToCart({
         productId: product.id,
@@ -181,8 +215,9 @@ export function ProductDetailPage() {
         sizeLabel: resolvedSizeLabel,
         servings: selectedSize.servings,
         unitPrice: computedPrice,
-        quantity: 1,
+        quantity: effectiveQty,
         customMessage: customMessage.trim() || undefined,
+        maxStock: stockInfo.stockLimit,
       })
     );
     navigate('/checkout');
@@ -449,6 +484,52 @@ export function ProductDetailPage() {
             </div>
           )}
 
+          {/* Quantity & Availability Selector */}
+          {!isOutOfStock && (
+            <section className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-surface-container-low">
+              <div>
+                <span className="text-xs uppercase tracking-widest text-on-surface-variant font-semibold block">
+                  Quantity
+                </span>
+                {stockInfo.stockLimit !== null && (
+                  <span className="text-xs text-on-surface-variant tabular-nums">
+                    {isMaxedInBag
+                      ? `All ${stockInfo.stockLimit} available already in bag`
+                      : stockInfo.inBag > 0
+                        ? `${stockInfo.inBag} in bag · ${stockInfo.remaining} more available`
+                        : `${stockInfo.stockLimit} available in stock`}
+                  </span>
+                )}
+              </div>
+
+              <div className="inline-flex items-center rounded-xl bg-surface-container-lowest border border-outline-variant/30">
+                <button
+                  type="button"
+                  disabled={effectiveQty <= 1 || isMaxedInBag}
+                  onClick={() => setSelectedQty((q) => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
+                  className="w-10 h-10 flex items-center justify-center text-on-surface hover:text-primary cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                >
+                  <Minus className="w-4 h-4" />
+                </button>
+                <span className="px-3.5 text-sm font-semibold tabular-nums">
+                  {isMaxedInBag ? 0 : effectiveQty}
+                </span>
+                <button
+                  type="button"
+                  disabled={isMaxedInBag || effectiveQty >= maxAddableQty}
+                  onClick={() =>
+                    setSelectedQty((q) => Math.min(maxAddableQty, q + 1))
+                  }
+                  aria-label="Increase quantity"
+                  className="w-10 h-10 flex items-center justify-center text-on-surface hover:text-primary cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+            </section>
+          )}
+
           {/* CTA Actions */}
           <div className="flex flex-col gap-3 pt-2">
             <button
@@ -459,17 +540,19 @@ export function ProductDetailPage() {
             >
               {isOutOfStock
                 ? 'Currently Sold Out'
-                : `Order & Checkout — $${computedPrice.toFixed(2)}`}
+                : isMaxedInBag
+                  ? `Checkout Bag Selection — $${computedPrice.toFixed(2)}`
+                  : `Order & Checkout — $${(computedPrice * effectiveQty).toFixed(2)}`}
             </button>
 
             <div className="flex gap-3">
               <button
                 type="button"
-                disabled={isOutOfStock}
+                disabled={isOutOfStock || isMaxedInBag}
                 onClick={handleAddToBag}
                 className="flex-1 py-3.5 px-4 border border-primary text-primary rounded-xl font-semibold text-sm hover:bg-surface-container-low transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
-                Add to Bag
+                {isMaxedInBag ? `Max in Bag (${stockInfo.stockLimit})` : 'Add to Bag'}
               </button>
 
               <button

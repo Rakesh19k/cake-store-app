@@ -117,6 +117,8 @@ export interface OrderRecord {
   courierName?: string;
   stageTimestamps: string[];
   createdAt?: string;
+  orderDate?: string;
+  orderTime?: string;
 }
 
 export interface UserProfile {

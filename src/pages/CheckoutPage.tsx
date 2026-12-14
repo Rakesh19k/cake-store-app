@@ -17,7 +17,9 @@ import { ArtisanImage } from '../components/ArtisanImage';
 import { useAppDispatch, useAppSelector } from '../store';
 import { createStorefrontOrder } from '../store/accountSlice';
 import { clearCart, updateQuantity } from '../store/cartSlice';
+import { fetchProducts } from '../store/catalogSlice';
 import { showToast } from '../store/uiSlice';
+import { getRemainingStockForProduct } from '../utils/stock';
 import {
   extractPhoneSubscriberDigits,
   formatCardExpiryInput,
@@ -67,6 +69,7 @@ export function CheckoutPage() {
 
   const cartItems = useAppSelector((s) => s.cart.items);
   const promoDiscount = useAppSelector((s) => s.cart.promoDiscount);
+  const products = useAppSelector((s) => s.catalog.products);
   const profile = useAppSelector((s) => s.account.profile);
   const authReady = useAppSelector((s) => s.account.auth.authReady);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
@@ -189,6 +192,20 @@ export function CheckoutPage() {
       return;
     }
 
+    for (const item of cartItems) {
+      const matchedProduct = products.find((p) => p.id === item.productId);
+      const stockInfo = getRemainingStockForProduct(cartItems, matchedProduct);
+      if (stockInfo.stockLimit !== null && stockInfo.inBag > stockInfo.stockLimit) {
+        const msg =
+          stockInfo.stockLimit <= 0
+            ? `${item.name} is currently out of stock. Please remove it from your bag.`
+            : `Only ${stockInfo.stockLimit} unit${stockInfo.stockLimit === 1 ? '' : 's'} of ${item.name} available in stock.`;
+        setSubmitError(msg);
+        dispatch(showToast({ message: msg }));
+        return;
+      }
+    }
+
     const deliveryDateFormatted = new Date(`${deliveryDate}T00:00:00`).toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
@@ -199,6 +216,19 @@ export function CheckoutPage() {
     setIsAuthorizingPayment(true);
     await new Promise((resolve) => setTimeout(resolve, 600));
     setIsAuthorizingPayment(false);
+
+    const now = new Date();
+    const orderCreatedAt = now.toISOString();
+    const orderDate = now.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    const orderTime = now.toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    });
 
     try {
       const created = await dispatch(
@@ -219,6 +249,9 @@ export function CheckoutPage() {
           discount: promoDiscount,
           total,
           specialInstructions: instructions.trim() || undefined,
+          orderCreatedAt,
+          orderDate,
+          orderTime,
           items: cartItems.map((item) => ({
             productId: item.productId,
             name: item.name,
@@ -245,6 +278,7 @@ export function CheckoutPage() {
         paymentStatus: resolvedStatus,
       });
       dispatch(clearCart());
+      void dispatch(fetchProducts());
       dispatch(
         showToast({
           message: `Order ${created.orderNumber || `#${created.id.replace(/^#/, '')}`} synced to kitchen!`,
@@ -999,53 +1033,84 @@ export function CheckoutPage() {
                 </div>
               ) : (
                 <div className="space-y-6 mb-8">
-                  {cartItems.map((item) => (
-                    <div key={item.cartItemId} className="flex gap-4 items-center">
-                      <div className="w-20 h-20 shrink-0 overflow-hidden rounded-2xl bg-surface-container-low">
-                        <ArtisanImage
-                          src={item.image}
-                          alt={item.name}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-serif text-base text-on-surface truncate">{item.name}</h3>
-                        <p className="text-[11px] text-on-surface-variant uppercase tracking-wider truncate mt-0.5">
-                          {item.sizeLabel} · {item.flavour}
-                        </p>
-                        <div className="flex items-center justify-between mt-2">
-                          <span className="font-bold text-sm text-primary tabular-nums">
-                            ${(item.unitPrice * item.quantity).toFixed(2)}
-                          </span>
-                          <div className="inline-flex items-center rounded-lg bg-surface-container-low">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                dispatch(updateQuantity({ cartItemId: item.cartItemId, delta: -1 }))
-                              }
-                              aria-label="Decrease quantity"
-                              className="w-7 h-7 flex items-center justify-center text-on-surface cursor-pointer"
-                            >
-                              <Minus className="w-3 h-3" />
-                            </button>
-                            <span className="px-2 text-xs font-semibold tabular-nums">
-                              {item.quantity}
+                  {cartItems.map((item) => {
+                    const matchedProduct = products.find((p) => p.id === item.productId);
+                    const stockInfo = getRemainingStockForProduct(cartItems, matchedProduct);
+                    const canIncrease = stockInfo.remaining === null || stockInfo.remaining > 0;
+
+                    return (
+                      <div key={item.cartItemId} className="flex gap-4 items-center">
+                        <div className="w-20 h-20 shrink-0 overflow-hidden rounded-2xl bg-surface-container-low">
+                          <ArtisanImage
+                            src={item.image}
+                            alt={item.name}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-serif text-base text-on-surface truncate">
+                            {item.name}
+                          </h3>
+                          <p className="text-[11px] text-on-surface-variant uppercase tracking-wider truncate mt-0.5">
+                            {item.sizeLabel} · {item.flavour}
+                          </p>
+                          {stockInfo.stockLimit !== null &&
+                            (stockInfo.remaining === 0 || stockInfo.stockLimit <= 5) && (
+                              <p className="text-[11px] text-on-surface-variant mt-0.5 tabular-nums">
+                                {stockInfo.remaining === 0
+                                  ? `Max stock (${stockInfo.stockLimit}) in bag`
+                                  : `Only ${stockInfo.remaining} more available`}
+                              </p>
+                            )}
+                          <div className="flex items-center justify-between mt-2">
+                            <span className="font-bold text-sm text-primary tabular-nums">
+                              ${(item.unitPrice * item.quantity).toFixed(2)}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                dispatch(updateQuantity({ cartItemId: item.cartItemId, delta: 1 }))
-                              }
-                              aria-label="Increase quantity"
-                              className="w-7 h-7 flex items-center justify-center text-on-surface cursor-pointer"
-                            >
-                              <Plus className="w-3 h-3" />
-                            </button>
+                            <div className="inline-flex items-center rounded-lg bg-surface-container-low">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  dispatch(updateQuantity({ cartItemId: item.cartItemId, delta: -1 }))
+                                }
+                                aria-label="Decrease quantity"
+                                className="w-7 h-7 flex items-center justify-center text-on-surface cursor-pointer"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="px-2 text-xs font-semibold tabular-nums">
+                                {item.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={!canIncrease}
+                                onClick={() => {
+                                  if (!canIncrease) {
+                                    dispatch(
+                                      showToast({
+                                        message: `Only ${stockInfo.stockLimit} unit${stockInfo.stockLimit === 1 ? '' : 's'} of ${item.name} available.`,
+                                      })
+                                    );
+                                    return;
+                                  }
+                                  dispatch(
+                                    updateQuantity({
+                                      cartItemId: item.cartItemId,
+                                      delta: 1,
+                                      maxStock: stockInfo.stockLimit,
+                                    })
+                                  );
+                                }}
+                                aria-label="Increase quantity"
+                                className="w-7 h-7 flex items-center justify-center text-on-surface cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
 

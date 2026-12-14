@@ -221,7 +221,7 @@ interface AdminProduct {
   >;
   rating?: number;
   reviewCount?: number;
-  stock?: number;
+  stock?: number | string;
   inStock?: boolean;
   status?: string;
 }
@@ -279,6 +279,10 @@ interface AdminOrder {
   isPriority?: boolean;
   items?: AdminOrderItem[];
   createdAt?: string;
+  orderedAt?: string;
+  orderDate?: string;
+  orderTime?: string;
+  orderDateTime?: string;
 }
 
 function slugify(value: string): string {
@@ -382,11 +386,21 @@ function mapAdminProduct(p: AdminProduct, index: number, cakeCounter: { n: numbe
     else if (cakeCounter.n === 6) featuredSlot = 'row-2';
   }
 
-  const inStock = p.inStock !== false && (typeof p.stock !== 'number' || p.stock > 0);
+  const parsedStock =
+    typeof p.stock === 'number' && !Number.isNaN(p.stock)
+      ? Math.max(0, Math.floor(p.stock))
+      : typeof p.stock === 'string' && p.stock.trim() !== '' && !Number.isNaN(Number(p.stock))
+        ? Math.max(0, Math.floor(Number(p.stock)))
+        : null;
+  const inStock =
+    p.inStock !== false &&
+    p.status !== 'out_of_stock' &&
+    (parsedStock === null || parsedStock > 0);
   let badge: string | undefined;
   if (!inStock || p.status === 'out_of_stock') badge = 'Sold Out';
-  else if (p.status === 'low_stock') badge = `Low Stock (${p.stock ?? 'Few'} left)`;
-  else if (p.subtitle && /seasonal|bridal|signature|atelier/i.test(p.subtitle)) {
+  else if (p.status === 'low_stock' || (parsedStock !== null && parsedStock > 0 && parsedStock <= 5)) {
+    badge = `Low Stock (${parsedStock ?? 'Few'} left)`;
+  } else if (p.subtitle && /seasonal|bridal|signature|atelier/i.test(p.subtitle)) {
     badge = p.subtitle;
   }
 
@@ -416,7 +430,7 @@ function mapAdminProduct(p: AdminProduct, index: number, cakeCounter: { n: numbe
     sizes: mapSizes(p.sizes),
     rating: Number(p.rating || 4.9),
     reviewCount: Number(p.reviewCount || 18),
-    stock: typeof p.stock === 'number' ? p.stock : 10,
+    stock: parsedStock !== null ? parsedStock : !inStock ? 0 : 10,
     inStock,
     stockStatus: p.status || (inStock ? 'in_stock' : 'out_of_stock'),
     featuredSlot: featuredSlot as
@@ -523,13 +537,37 @@ function mapAdminOrder(order: AdminOrder) {
       ? `${primaryItem.name} + ${items.length - 1} more`
       : primaryItem?.name || `Order ${displayNumber}`;
 
-  const dateFormatted = order.createdAt
-    ? new Date(order.createdAt).toLocaleDateString('en-US', {
+  const rawCreated = order.createdAt || order.orderedAt;
+  const parsedCreated = rawCreated ? new Date(rawCreated) : null;
+  const hasValidCreated = Boolean(parsedCreated && !Number.isNaN(parsedCreated.getTime()));
+
+  const dateFormatted = hasValidCreated
+    ? parsedCreated!.toLocaleDateString('en-US', {
         month: 'long',
         day: 'numeric',
         year: 'numeric',
       })
-    : order.deliveryDate || 'Recently';
+    : order.orderDate || order.deliveryDate || 'Recently';
+
+  const orderDateFormatted =
+    order.orderDate ||
+    (hasValidCreated
+      ? parsedCreated!.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        })
+      : undefined);
+
+  const orderTimeFormatted =
+    order.orderTime ||
+    (hasValidCreated
+      ? parsedCreated!.toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+        })
+      : undefined);
 
   return {
     id: cleanId,
@@ -569,7 +607,9 @@ function mapAdminOrder(order: AdminOrder) {
     specialInstructions: cleanInstructions || undefined,
     courierName: order.courierName || undefined,
     stageTimestamps,
-    createdAt: order.createdAt,
+    createdAt: rawCreated,
+    orderDate: orderDateFormatted,
+    orderTime: orderTimeFormatted,
   };
 }
 
@@ -1068,6 +1108,9 @@ async function startServer() {
         discount?: number;
         total?: number;
         specialInstructions?: string;
+        orderCreatedAt?: string;
+        orderDate?: string;
+        orderTime?: string;
         items?: Array<{
           productId: string;
           name: string;
@@ -1092,6 +1135,65 @@ async function startServer() {
         return;
       }
 
+      const requestedByProduct = new Map<string, { quantity: number; name: string }>();
+      for (const item of body.items) {
+        const qty = Math.floor(Number(item.quantity));
+        if (!Number.isFinite(qty) || qty < 1) {
+          res.status(400).json({ error: `Invalid quantity for ${item.name || 'item'}.` });
+          return;
+        }
+        const key = String(item.productId || '').trim();
+        if (key) {
+          const prev = requestedByProduct.get(key);
+          requestedByProduct.set(key, {
+            quantity: (prev?.quantity || 0) + qty,
+            name: prev?.name || item.name || key,
+          });
+        }
+      }
+
+      if (STOREFRONT_API_KEY) {
+        try {
+          const liveCatalog = await adminFetch('/api/storefront/products');
+          const liveProducts = Array.isArray(liveCatalog.products)
+            ? (liveCatalog.products as AdminProduct[])
+            : [];
+          const byId = new Map<string, AdminProduct>();
+          liveProducts.forEach((p) => {
+            if (p.id) byId.set(String(p.id), p);
+          });
+
+          for (const [productId, reqInfo] of requestedByProduct.entries()) {
+            const liveProd = byId.get(productId);
+            if (!liveProd) continue;
+            const parsedLiveStock =
+              typeof liveProd.stock === 'number' && !Number.isNaN(liveProd.stock)
+                ? Math.max(0, Math.floor(liveProd.stock))
+                : typeof liveProd.stock === 'string' &&
+                    liveProd.stock.trim() !== '' &&
+                    !Number.isNaN(Number(liveProd.stock))
+                  ? Math.max(0, Math.floor(Number(liveProd.stock)))
+                  : null;
+            const availableStock =
+              liveProd.inStock === false || liveProd.status === 'out_of_stock'
+                ? 0
+                : parsedLiveStock;
+
+            if (availableStock !== null && reqInfo.quantity > availableStock) {
+              res.status(400).json({
+                error:
+                  availableStock <= 0
+                    ? `${liveProd.name || reqInfo.name} is currently out of stock.`
+                    : `Only ${availableStock} unit${availableStock === 1 ? '' : 's'} of ${liveProd.name || reqInfo.name} available in stock (requested ${reqInfo.quantity}).`,
+              });
+              return;
+            }
+          }
+        } catch {
+          // If product lookup fails, let Admin order creation handle final inventory authority
+        }
+      }
+
       const method = body.paymentMethod || 'card';
       const paymentMethodLabel =
         method === 'apple_pay'
@@ -1113,6 +1215,31 @@ async function startServer() {
         : `[Payment Status: ${paymentStatusLabel}]`;
 
       const customerEmail = verifiedUser.email;
+
+      const parsedClientTime = body.orderCreatedAt ? new Date(body.orderCreatedAt) : null;
+      const nowMs = Date.now();
+      const resolvedNow =
+        parsedClientTime &&
+        !Number.isNaN(parsedClientTime.getTime()) &&
+        Math.abs(parsedClientTime.getTime() - nowMs) <= 15 * 60 * 1000
+          ? parsedClientTime
+          : new Date(nowMs);
+      const createdAtIso = resolvedNow.toISOString();
+      const resolvedOrderDate =
+        (body.orderDate || '').trim() ||
+        resolvedNow.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        });
+      const resolvedOrderTime =
+        (body.orderTime || '').trim() ||
+        resolvedNow.toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+        });
+      const orderDateTime = `${resolvedOrderDate}, ${resolvedOrderTime}`;
 
       // Ensure customer exists / is updated in Admin DB with email & delivery details
       await syncCustomerWithAdmin({
@@ -1141,10 +1268,15 @@ async function startServer() {
         discount: Number(body.discount || 0),
         total: Number(body.total || 0),
         specialInstructions: combinedInstructions,
+        createdAt: createdAtIso,
+        orderedAt: createdAtIso,
+        orderDate: resolvedOrderDate,
+        orderTime: resolvedOrderTime,
+        orderDateTime,
         items: body.items.map((item) => ({
           productId: item.productId,
           name: item.name,
-          quantity: Number(item.quantity || 1),
+          quantity: Math.floor(Number(item.quantity || 1)),
           price: Number(item.unitPrice || 0),
           flavour: item.flavour,
           size: item.sizeLabel,
@@ -1161,7 +1293,17 @@ async function startServer() {
         return;
       }
 
-      res.status(201).json({ order: mapAdminOrder(data.order as AdminOrder) });
+      const rawCreatedOrder = data.order as AdminOrder;
+      res.status(201).json({
+        order: mapAdminOrder({
+          ...rawCreatedOrder,
+          createdAt: rawCreatedOrder.createdAt || createdAtIso,
+          orderedAt: rawCreatedOrder.orderedAt || createdAtIso,
+          orderDate: rawCreatedOrder.orderDate || resolvedOrderDate,
+          orderTime: rawCreatedOrder.orderTime || resolvedOrderTime,
+          orderDateTime: rawCreatedOrder.orderDateTime || orderDateTime,
+        }),
+      });
     } catch (error) {
       sendRouteError(res, error, 'Unable to place order in bakery database.');
     }

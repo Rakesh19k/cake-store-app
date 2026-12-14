@@ -27,6 +27,7 @@ import { fetchCustomerOrders, refreshSingleOrder } from '../store/accountSlice';
 import { addToCart } from '../store/cartSlice';
 import { submitProductReview } from '../store/catalogSlice';
 import { setCartOpen, showToast } from '../store/uiSlice';
+import { getProductQtyInCart, getProductStockLimit } from '../utils/stock';
 import { validateOrderLookupId, validatePersonName, validateRequiredText } from '../utils/validation';
 
 const RATING_LABELS: Record<number, string> = {
@@ -60,6 +61,7 @@ export function TrackOrderPage() {
   const config = useAppSelector((s) => s.account.config);
   const reviews = useAppSelector((s) => s.catalog.reviews);
   const products = useAppSelector((s) => s.catalog.products);
+  const cartItems = useAppSelector((s) => s.cart.items);
 
   useEffect(() => {
     if (!authReady) return;
@@ -245,25 +247,78 @@ export function TrackOrderPage() {
 
   const handleReorder = () => {
     if (!activeOrder) return;
+    const addedCountMap = new Map<string, number>();
+    let addedTotal = 0;
+    let limitedCount = 0;
+
     activeOrder.items.forEach((item) => {
+      const matched = products.find((p) => p.id === item.productId);
+      const stockLimit = getProductStockLimit(matched);
+      if (stockLimit !== null) {
+        const alreadyInBag = getProductQtyInCart(cartItems, item.productId);
+        const alreadyQueued = addedCountMap.get(item.productId) || 0;
+        const remaining = Math.max(0, stockLimit - alreadyInBag - alreadyQueued);
+        const qtyToAdd = Math.min(item.quantity, remaining);
+        if (qtyToAdd <= 0) {
+          limitedCount += 1;
+          return;
+        }
+        if (qtyToAdd < item.quantity) {
+          limitedCount += 1;
+        }
+        addedCountMap.set(item.productId, alreadyQueued + qtyToAdd);
+        addedTotal += qtyToAdd;
+        dispatch(
+          addToCart({
+            productId: item.productId,
+            name: item.name,
+            subtitle: item.subtitle,
+            image: item.image,
+            flavour: item.flavour,
+            sizeLabel: item.sizeLabel,
+            servings: item.servings,
+            unitPrice: item.unitPrice,
+            quantity: qtyToAdd,
+            customMessage: item.customMessage,
+            maxStock: stockLimit,
+          })
+        );
+      } else {
+        addedTotal += item.quantity;
+        dispatch(
+          addToCart({
+            productId: item.productId,
+            name: item.name,
+            subtitle: item.subtitle,
+            image: item.image,
+            flavour: item.flavour,
+            sizeLabel: item.sizeLabel,
+            servings: item.servings,
+            unitPrice: item.unitPrice,
+            quantity: item.quantity,
+            customMessage: item.customMessage,
+          })
+        );
+      }
+    });
+
+    if (addedTotal === 0) {
       dispatch(
-        addToCart({
-          productId: item.productId,
-          name: item.name,
-          subtitle: item.subtitle,
-          image: item.image,
-          flavour: item.flavour,
-          sizeLabel: item.sizeLabel,
-          servings: item.servings,
-          unitPrice: item.unitPrice,
-          quantity: item.quantity,
-          customMessage: item.customMessage,
+        showToast({
+          message: 'Items from this order are currently out of stock or already at max stock in your bag.',
         })
       );
-    });
+      return;
+    }
+
     dispatch(setCartOpen(true));
     dispatch(
-      showToast({ message: `Added items from #${activeOrder.id.replace(/^#/, '')} to your bag.` })
+      showToast({
+        message:
+          limitedCount > 0
+            ? `Added available stock from #${activeOrder.id.replace(/^#/, '')} to your bag.`
+            : `Added items from #${activeOrder.id.replace(/^#/, '')} to your bag.`,
+      })
     );
   };
 

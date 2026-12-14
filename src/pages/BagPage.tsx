@@ -13,6 +13,7 @@ import { ArtisanImage } from '../components/ArtisanImage';
 import { useAppDispatch, useAppSelector } from '../store';
 import { removeFromCart, updateQuantity } from '../store/cartSlice';
 import { showToast } from '../store/uiSlice';
+import { getRemainingStockForProduct } from '../utils/stock';
 
 export function BagPage() {
   const dispatch = useAppDispatch();
@@ -83,6 +84,23 @@ export function BagPage() {
       navigate('/shop');
       return;
     }
+
+    for (const item of items) {
+      const matchedProduct = products.find((p) => p.id === item.productId);
+      const stockInfo = getRemainingStockForProduct(items, matchedProduct);
+      if (stockInfo.stockLimit !== null && stockInfo.inBag > stockInfo.stockLimit) {
+        dispatch(
+          showToast({
+            message:
+              stockInfo.stockLimit <= 0
+                ? `${item.name} is currently out of stock. Please remove it from your bag.`
+                : `Only ${stockInfo.stockLimit} unit${stockInfo.stockLimit === 1 ? '' : 's'} of ${item.name} available. Please adjust quantity.`,
+          })
+        );
+        return;
+      }
+    }
+
     navigate('/checkout');
   };
 
@@ -137,6 +155,8 @@ export function BagPage() {
             {items.map((item) => {
               const matchedProduct = products.find((p) => p.id === item.productId);
               const detailHref = matchedProduct ? `/product/${matchedProduct.slug}` : '/shop';
+              const stockInfo = getRemainingStockForProduct(items, matchedProduct);
+              const canIncrease = stockInfo.remaining === null || stockInfo.remaining > 0;
               return (
                 <div
                   key={item.cartItemId}
@@ -186,6 +206,16 @@ export function BagPage() {
                       </p>
                     )}
 
+                    {stockInfo.stockLimit !== null && (
+                      <p className="text-xs text-on-surface-variant tabular-nums">
+                        {stockInfo.remaining === 0
+                          ? `Maximum available stock (${stockInfo.stockLimit}) selected`
+                          : stockInfo.stockLimit <= 5
+                            ? `Only ${stockInfo.remaining} more available (${stockInfo.stockLimit} in stock)`
+                            : null}
+                      </p>
+                    )}
+
                     <div className="flex items-center justify-between pt-2">
                       <div className="inline-flex items-center rounded-xl bg-surface-container-low">
                         <button
@@ -203,11 +233,26 @@ export function BagPage() {
                         </span>
                         <button
                           type="button"
-                          onClick={() =>
-                            dispatch(updateQuantity({ cartItemId: item.cartItemId, delta: 1 }))
-                          }
+                          disabled={!canIncrease}
+                          onClick={() => {
+                            if (!canIncrease) {
+                              dispatch(
+                                showToast({
+                                  message: `Only ${stockInfo.stockLimit} unit${stockInfo.stockLimit === 1 ? '' : 's'} of ${item.name} available.`,
+                                })
+                              );
+                              return;
+                            }
+                            dispatch(
+                              updateQuantity({
+                                cartItemId: item.cartItemId,
+                                delta: 1,
+                                maxStock: stockInfo.stockLimit,
+                              })
+                            );
+                          }}
                           aria-label="Increase quantity"
-                          className="min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface hover:text-primary cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface hover:text-primary cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
