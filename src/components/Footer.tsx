@@ -53,38 +53,41 @@ export function Footer() {
           <h4 className="font-sans text-xs uppercase tracking-widest font-bold text-on-surface mb-1">
             Concierge
           </h4>
-          {isAuthenticated && (
+          {isAuthenticated ? (
+            <>
+              <Link
+                to="/track-order"
+                className="text-on-surface-variant text-xs uppercase tracking-widest hover:text-primary transition-colors w-fit"
+              >
+                Track Your Order
+              </Link>
+              <Link
+                to="/account"
+                className="text-on-surface-variant text-xs uppercase tracking-widest hover:text-primary transition-colors w-fit"
+              >
+                Order History &amp; Insights
+              </Link>
+              <Link
+                to="/checkout"
+                className="text-on-surface-variant text-xs uppercase tracking-widest hover:text-primary transition-colors w-fit"
+              >
+                Delivery Scheduling
+              </Link>
+            </>
+          ) : (
             <Link
-              to="/track-order"
+              to="/login"
               className="text-on-surface-variant text-xs uppercase tracking-widest hover:text-primary transition-colors w-fit"
             >
-              Track Your Order
+              Google Sign In
             </Link>
           )}
-          <Link
-            to="/login"
-            className="text-on-surface-variant text-xs uppercase tracking-widest hover:text-primary transition-colors w-fit"
-          >
-            Mobile Sign In
-          </Link>
-          <Link
-            to="/account"
-            className="text-on-surface-variant text-xs uppercase tracking-widest hover:text-primary transition-colors w-fit"
-          >
-            Order History &amp; Insights
-          </Link>
-          <Link
-            to="/checkout"
-            className="text-on-surface-variant text-xs uppercase tracking-widest hover:text-primary transition-colors w-fit"
-          >
-            Delivery Scheduling
-          </Link>
         </div>
       </div>
 
       <div className="border-t border-outline-variant/20 px-6 md:px-12 py-6 max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3 text-center">
         <p className="font-sans text-xs tracking-widest text-on-surface-variant uppercase">
-          © 2024 Sonali Cakes. Artisanal Confections &amp; Floral Design.
+          © {new Date().getFullYear()} Sonali Cakes. Artisanal Confections &amp; Floral Design.
         </p>
         <p className="font-sans text-xs text-on-surface-variant">
           48-Hour Fresh Bake Guarantee · Hand-Delivered

@@ -1,39 +1,40 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { IMAGES } from '../data/catalog';
 import { CartItem } from '../types';
+
+const CART_STORAGE_KEY = 'sonali_cakes_cart_v1';
 
 interface CartState {
   items: CartItem[];
   promoDiscount: number;
 }
 
+function loadCartItems(): CartItem[] {
+  try {
+    if (typeof window === 'undefined') return [];
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as CartItem[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCartItems(items: CartItem[]) {
+  try {
+    if (typeof window === 'undefined') return;
+    if (items.length === 0) {
+      window.localStorage.removeItem(CART_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 const initialState: CartState = {
-  items: [
-    {
-      cartItemId: 'midnight-cocoa::70% Valrhona Dark::Classic (8")',
-      productId: 'midnight-cocoa',
-      name: 'Midnight Truffle Ganache',
-      subtitle: '8" Heart Shape • Serves 12',
-      image: IMAGES.checkoutCake,
-      flavour: '70% Valrhona Dark',
-      sizeLabel: 'Classic (8")',
-      servings: 'Serves 12–16 people',
-      unitPrice: 85,
-      quantity: 1,
-    },
-    {
-      cartItemId: 'wild-meadow-bloom::Peony & Sweet Pea::Hand-Tied Wrap',
-      productId: 'wild-meadow-bloom',
-      name: 'Whimsical Meadow Bouquet',
-      subtitle: 'Premium Seasonal Selection',
-      image: IMAGES.checkoutBouquet,
-      flavour: 'Peony & Sweet Pea',
-      sizeLabel: 'Hand-Tied Wrap',
-      servings: '14–16 seasonal stems',
-      unitPrice: 45,
-      quantity: 1,
-    },
-  ],
+  items: loadCartItems(),
   promoDiscount: 0,
 };
 
@@ -50,6 +51,7 @@ const cartSlice = createSlice({
       } else {
         state.items.push({ ...p, cartItemId });
       }
+      saveCartItems(state.items);
     },
     updateQuantity(state, action: PayloadAction<{ cartItemId: string; delta: number }>) {
       const item = state.items.find((i) => i.cartItemId === action.payload.cartItemId);
@@ -58,9 +60,11 @@ const cartSlice = createSlice({
       if (item.quantity <= 0) {
         state.items = state.items.filter((i) => i.cartItemId !== action.payload.cartItemId);
       }
+      saveCartItems(state.items);
     },
     removeFromCart(state, action: PayloadAction<string>) {
       state.items = state.items.filter((i) => i.cartItemId !== action.payload);
+      saveCartItems(state.items);
     },
     applyPromoDiscount(state, action: PayloadAction<number>) {
       state.promoDiscount = action.payload;
@@ -68,6 +72,7 @@ const cartSlice = createSlice({
     clearCart(state) {
       state.items = [];
       state.promoDiscount = 0;
+      saveCartItems([]);
     },
   },
 });

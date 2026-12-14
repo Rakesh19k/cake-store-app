@@ -1,11 +1,11 @@
 import {
   ArrowRight,
   Lock,
+  Mail,
   Minus,
   Plus,
   ShieldCheck,
   ShoppingBag,
-  Smartphone,
   Trash2,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -24,10 +24,49 @@ export function BagPage() {
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
   const profile = useAppSelector((s) => s.account.profile);
 
+  const config = useAppSelector((s) => s.account.config);
+
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-  const deliveryFee = items.length > 0 ? 12 : 0;
+  const configuredFee = config?.deliveryFee ?? 12;
+  const deliveryFee = items.length > 0 ? configuredFee : 0;
   const total = Math.max(0, subtotal + deliveryFee - promoDiscount);
   const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  if (!isAuthenticated) {
+    return (
+      <div className="max-w-xl mx-auto px-5 py-16 md:py-24 text-center pb-28">
+        <div className="bg-surface-container-lowest rounded-[2rem] p-8 md:p-12 card-shadow space-y-6">
+          <div className="w-14 h-14 rounded-2xl bg-surface-container-low text-primary mx-auto flex items-center justify-center">
+            <Mail className="w-7 h-7" />
+          </div>
+          <span className="text-xs uppercase tracking-[0.2em] text-primary font-bold block">
+            Shopping Bag
+          </span>
+          <h1 className="font-serif text-3xl md:text-4xl text-on-surface">
+            Sign In to Access Your Bag
+          </h1>
+          <p className="text-sm text-on-surface-variant leading-relaxed">
+            Sign in with your Google email to build your selection, save confections, and
+            schedule delivery.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+            <Link
+              to="/login?redirect=/bag"
+              className="px-7 py-3.5 bg-primary text-on-primary rounded-xl font-semibold text-sm shadow-lg"
+            >
+              Continue with Google
+            </Link>
+            <Link
+              to="/shop"
+              className="px-7 py-3.5 bg-secondary-container text-on-secondary-container rounded-xl font-semibold text-sm"
+            >
+              Explore Collection
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleProceedToCheckout = () => {
     if (items.length === 0) {
@@ -37,15 +76,6 @@ export function BagPage() {
         })
       );
       navigate('/shop');
-      return;
-    }
-    if (!isAuthenticated) {
-      dispatch(
-        showToast({
-          message: 'Please sign in with your mobile number to continue to checkout.',
-        })
-      );
-      navigate('/login?redirect=/bag');
       return;
     }
     navigate('/checkout');
@@ -198,14 +228,15 @@ export function BagPage() {
                   <div className="p-4 rounded-2xl bg-secondary-container/60 text-on-secondary-container flex items-center gap-3 text-xs">
                     <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
                     <span>
-                      Signed in as <strong>{profile.name}</strong> · Ready for checkout.
+                      Signed in as <strong>{profile.name}</strong> ({profile.email}) · Ready for
+                      checkout.
                     </span>
                   </div>
                 ) : (
                   <div className="p-4 rounded-2xl bg-surface-container-low text-on-surface-variant flex items-start gap-3 text-xs">
-                    <Smartphone className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <Mail className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                     <span>
-                      Sign in with your mobile number to confirm delivery details and complete your
+                      Sign in with your Google email to confirm delivery details and complete your
                       order.
                     </span>
                   </div>
@@ -255,7 +286,7 @@ export function BagPage() {
                     </>
                   ) : (
                     <>
-                      <Smartphone className="w-4 h-4" />
+                      <Mail className="w-4 h-4" />
                       <span>Sign In &amp; Checkout</span>
                       <ArrowRight className="w-4 h-4" />
                     </>

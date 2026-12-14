@@ -12,7 +12,7 @@ export function CartDrawer() {
   const items = useAppSelector((s) => s.cart.items);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
 
-  if (!isOpen) return null;
+  if (!isOpen || !isAuthenticated) return null;
 
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -31,7 +31,7 @@ export function CartDrawer() {
     if (!isAuthenticated) {
       dispatch(
         showToast({
-          message: 'Please sign in with your mobile number to checkout your bag.',
+          message: 'Please sign in with Google to checkout your bag.',
         })
       );
       navigate('/login?redirect=/bag');

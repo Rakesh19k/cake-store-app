@@ -2,9 +2,8 @@ import { ArrowRight, Flower2, Sparkles, Star } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArtisanImage } from '../components/ArtisanImage';
-import { IMAGES } from '../data/catalog';
 import { useAppDispatch, useAppSelector } from '../store';
-import { subscribeNewsletter } from '../store/accountSlice';
+import { subscribeNewsletterApi } from '../store/accountSlice';
 import { setActiveCategory } from '../store/catalogSlice';
 import { showToast } from '../store/uiSlice';
 import { validateEmail } from '../utils/validation';
@@ -13,23 +12,63 @@ export function HomePage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const newsletterSubscribed = useAppSelector((s) => s.account.newsletterSubscribed);
+  const products = useAppSelector((s) => s.catalog.products);
+
+  const featuredHeroProduct =
+    products.find((p) => p.featuredSlot === 'hero') ||
+    products.find((p) => p.category !== 'Bouquets' && p.image) ||
+    products[0];
+  const featuredSmallProduct =
+    products.find((p) => p.featuredSlot === 'bento-1') || products[1] || products[0];
+  const flavourProduct =
+    products.find((p) => (p.category === 'Flavour' || p.tags.includes('Flavour')) && p.image) ||
+    products.find((p) => p.category === 'Cakes' && p.image) ||
+    products[0];
+  const bentoProduct =
+    products.find((p) => (p.category === 'Bento' || p.tags.includes('Bento')) && p.image) ||
+    products[2] ||
+    products[0];
+  const designerProduct =
+    products.find((p) => (p.category === 'Designer' || p.tags.includes('Designer')) && p.image) ||
+    products[1] ||
+    products[0];
+  const bouquetProducts = products.filter(
+    (p) => (p.category === 'Bouquets' || p.tags.includes('Bouquets')) && p.image
+  );
+  const floral1 = bouquetProducts[0] || products[0];
+  const floral2 = bouquetProducts[1] || bouquetProducts[0] || products[1] || products[0];
+
+  const avgRating =
+    products.length > 0
+      ? (products.reduce((s, p) => s + (p.rating || 0), 0) / products.length).toFixed(1)
+      : null;
+
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
+  const [subscribing, setSubscribing] = useState(false);
 
-  const handleSubscribe = (e: FormEvent) => {
+  const handleSubscribe = async (e: FormEvent) => {
     e.preventDefault();
+    if (subscribing) return;
     const err = validateEmail(email);
     setEmailError(err);
     if (err) return;
-    dispatch(subscribeNewsletter(email.trim()));
-    setEmail('');
-    setEmailError(null);
-    dispatch(showToast({ message: 'Welcome to the Confectionery Club!' }));
+    setSubscribing(true);
+    try {
+      await dispatch(subscribeNewsletterApi(email.trim())).unwrap();
+      setEmail('');
+      setEmailError(null);
+      dispatch(showToast({ message: 'Welcome to the Confectionery Club!' }));
+    } catch (apiErr) {
+      setEmailError(typeof apiErr === 'string' ? apiErr : 'Unable to subscribe.');
+    } finally {
+      setSubscribing(false);
+    }
   };
 
   return (
     <div className="pb-20 md:pb-0">
-      {/* Desktop Editorial Hero (Matches Image 1 & 2) */}
+      {/* Desktop Editorial Hero */}
       <section className="hidden md:block relative overflow-hidden pt-10 pb-20 px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 z-10">
@@ -65,8 +104,9 @@ export function HomePage() {
             <div className="absolute -inset-4 bg-surface-container-highest rounded-[3rem] -rotate-3 -z-10" />
             <div className="w-full h-[540px] rounded-[2rem] overflow-hidden shadow-2xl rotate-2 hover:rotate-0 transition-transform duration-700 bg-surface-container-low">
               <ArtisanImage
-                src={IMAGES.heroCake}
-                alt="Luxurious multi-tiered signature cake decorated with chocolate buttercream and gold accents"
+                src={featuredHeroProduct?.image || ''}
+                alt={featuredHeroProduct?.name || 'Sonali Cakes signature confection'}
+                fallbackTitle={featuredHeroProduct?.name || 'Sonali Cakes Signature Series'}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -74,7 +114,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Mobile-First Hero & Gallery (Matches Image 7 & 8) */}
+      {/* Mobile-First Hero & Gallery */}
       <section className="md:hidden px-5 pt-6 pb-8">
         <div className="flex flex-col gap-4">
           <span className="text-xs uppercase tracking-[0.2em] text-primary font-bold">
@@ -100,30 +140,39 @@ export function HomePage() {
 
         <div className="mt-8 relative">
           <Link
-            to="/product/blush-peony-tier"
+            to={featuredHeroProduct ? `/product/${featuredHeroProduct.slug}` : '/shop'}
             className="block aspect-[4/5] w-full rounded-[2rem] overflow-hidden shadow-xl relative bg-surface-container-low"
           >
             <ArtisanImage
-              src={IMAGES.blushPeonyTier}
-              alt="The Blush Peony Tier"
+              src={featuredHeroProduct?.image || ''}
+              alt={featuredHeroProduct?.name || 'Featured Creation'}
+              fallbackTitle={featuredHeroProduct?.name || 'Signature Creation'}
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
             <div className="absolute bottom-5 left-5 right-5 text-white">
-              <p className="text-xs uppercase tracking-widest opacity-85 mb-1">Featured Creation</p>
-              <h2 className="font-serif text-2xl">The Blush Peony Tier</h2>
+              <p className="text-xs uppercase tracking-widest opacity-85 mb-1">
+                {featuredHeroProduct?.kicker || 'Featured Creation'}
+              </p>
+              <h2 className="font-serif text-2xl">
+                {featuredHeroProduct?.name || 'Explore Our Menu'}
+              </h2>
             </div>
           </Link>
 
-          <div className="mt-3 bg-surface-container-lowest p-3.5 rounded-2xl editorial-shadow flex items-center gap-3 w-fit ml-auto">
-            <div className="w-9 h-9 rounded-full bg-tertiary-container flex items-center justify-center text-primary">
-              <Star className="w-4 h-4 fill-primary" />
+          {avgRating && (
+            <div className="mt-3 bg-surface-container-lowest p-3.5 rounded-2xl editorial-shadow flex items-center gap-3 w-fit ml-auto">
+              <div className="w-9 h-9 rounded-full bg-tertiary-container flex items-center justify-center text-primary">
+                <Star className="w-4 h-4 fill-primary" />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-on-surface">Top Rated</p>
+                <p className="text-[11px] text-on-surface-variant tabular-nums">
+                  {avgRating}/5 across {products.length} creations
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs font-bold text-on-surface">Top Rated</p>
-              <p className="text-[11px] text-on-surface-variant tabular-nums">4.9/5 by 200+ clients</p>
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Mobile Gallery Horizontal Scroll */}
@@ -139,9 +188,9 @@ export function HomePage() {
           </div>
           <div className="flex gap-4 overflow-x-auto no-scrollbar snap-x pb-2">
             {[
-              { label: 'Signature Cakes', img: IMAGES.midnightCocoa, cat: 'Flavour' as const },
-              { label: 'Bouquets', img: IMAGES.floral1, cat: 'Bouquets' as const },
-              { label: 'Petite Treats', img: IMAGES.bentoCakes, cat: 'Bento' as const },
+              { label: 'Signature Cakes', img: featuredHeroProduct?.image || '', cat: 'Cakes' as const },
+              { label: 'Bouquets', img: floral1?.image || '', cat: 'Bouquets' as const },
+              { label: 'Petite Treats', img: bentoProduct?.image || '', cat: 'Bento' as const },
             ].map((item) => (
               <button
                 key={item.label}
@@ -156,6 +205,7 @@ export function HomePage() {
                   <ArtisanImage
                     src={item.img}
                     alt={item.label}
+                    fallbackTitle={item.label}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -172,21 +222,22 @@ export function HomePage() {
           </h2>
           <div className="grid grid-cols-2 gap-3.5">
             <Link
-              to="/product/petite-rose-blush"
+              to={featuredSmallProduct ? `/product/${featuredSmallProduct.slug}` : '/shop'}
               className="col-span-1 row-span-2 bg-surface-container-low rounded-[1.75rem] p-4 flex flex-col justify-between"
             >
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-primary block mb-1.5">
-                  Seasonal
+                  {featuredSmallProduct?.kicker || 'Seasonal'}
                 </span>
                 <h3 className="font-serif text-lg leading-tight text-on-surface">
-                  Spring Blossom Macarons
+                  {featuredSmallProduct?.name || 'Seasonal Creations'}
                 </h3>
               </div>
               <div className="mt-3 aspect-[2/3] rounded-2xl overflow-hidden bg-surface-container">
                 <ArtisanImage
-                  src={IMAGES.macarons}
-                  alt="Spring Blossom Macarons"
+                  src={featuredSmallProduct?.image || ''}
+                  alt={featuredSmallProduct?.name || 'Seasonal confection'}
+                  fallbackTitle={featuredSmallProduct?.name || 'Seasonal Confection'}
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -207,8 +258,9 @@ export function HomePage() {
             >
               <div className="aspect-square rounded-xl overflow-hidden mb-2.5 bg-surface-container-low">
                 <ArtisanImage
-                  src={IMAGES.weddingCake}
-                  alt="Custom Wedding Cake"
+                  src={designerProduct?.image || ''}
+                  alt={designerProduct?.name || 'Custom Wedding Cake'}
+                  fallbackTitle="Custom Commissions"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -219,7 +271,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Curated Selection Bento Grid (Matches Image 1 & 2) */}
+      {/* Curated Selection Bento Grid */}
       <section className="py-16 md:py-24 px-5 md:px-8 bg-surface-container-low">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row justify-between md:items-end mb-10 md:mb-14 gap-4">
@@ -259,8 +311,9 @@ export function HomePage() {
               className="md:col-span-7 group relative overflow-hidden rounded-3xl bg-surface-container-lowest p-8 h-[420px] md:h-[480px] flex flex-col justify-end cursor-pointer"
             >
               <ArtisanImage
-                src={IMAGES.flavourCakes}
-                alt="Flavour Cakes"
+                src={flavourProduct?.image || ''}
+                alt={flavourProduct?.name || 'Flavour Cakes'}
+                fallbackTitle="Flavour Cakes"
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
@@ -303,8 +356,9 @@ export function HomePage() {
               </div>
               <div className="mt-6 rounded-2xl overflow-hidden h-64 bg-surface-container-lowest shadow-lg group-hover:-translate-y-2 transition-transform duration-300">
                 <ArtisanImage
-                  src={IMAGES.bentoCakes}
-                  alt="Miniature Bento Cake"
+                  src={bentoProduct?.image || ''}
+                  alt={bentoProduct?.name || 'Miniature Bento Cake'}
+                  fallbackTitle="Bento Cakes"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -333,8 +387,9 @@ export function HomePage() {
                 </div>
                 <div className="h-64 md:h-[380px] rounded-2xl overflow-hidden shadow-xl bg-surface-container-lowest">
                   <ArtisanImage
-                    src={IMAGES.designerCakes}
-                    alt="Sculptural Designer Cake"
+                    src={designerProduct?.image || ''}
+                    alt={designerProduct?.name || 'Sculptural Designer Cake'}
+                    fallbackTitle="Designer Cakes"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -344,22 +399,24 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Bouquets Pairing Section (Matches Image 1 & 2) */}
+      {/* Bouquets Pairing Section */}
       <section className="py-20 md:py-28 px-5 md:px-8 overflow-hidden">
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-14 lg:gap-20 items-center">
           <div className="lg:w-1/2 order-2 lg:order-1 relative w-full">
             <div className="grid grid-cols-2 gap-4">
               <div className="h-72 md:h-[380px] rounded-[2.5rem] overflow-hidden mt-8 bg-surface-container-low shadow-lg">
                 <ArtisanImage
-                  src={IMAGES.floral1}
-                  alt="Fresh seasonal floral bouquet"
+                  src={floral1?.image || ''}
+                  alt={floral1?.name || 'Fresh seasonal floral bouquet'}
+                  fallbackTitle="Seasonal Blooms"
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="h-72 md:h-[380px] rounded-[2.5rem] overflow-hidden bg-surface-container-low shadow-lg">
                 <ArtisanImage
-                  src={IMAGES.floral2}
-                  alt="Artistic flower arrangement"
+                  src={floral2?.image || ''}
+                  alt={floral2?.name || 'Artistic flower arrangement'}
+                  fallbackTitle="Floral Pairing"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -448,10 +505,16 @@ export function HomePage() {
               <div className="flex flex-col sm:flex-row gap-3">
                 <input
                   type="email"
+                  maxLength={100}
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
                     if (emailError) setEmailError(validateEmail(e.target.value));
+                  }}
+                  onBlur={() => {
+                    if (email.trim() || emailError) {
+                      setEmailError(validateEmail(email));
+                    }
                   }}
                   placeholder="Your email address"
                   aria-label="Email address"
@@ -464,9 +527,10 @@ export function HomePage() {
                 />
                 <button
                   type="submit"
-                  className="bg-primary text-on-primary px-7 py-3.5 rounded-xl font-semibold text-sm whitespace-nowrap hover:opacity-90 transition-opacity cursor-pointer"
+                  disabled={subscribing}
+                  className="bg-primary text-on-primary px-7 py-3.5 rounded-xl font-semibold text-sm whitespace-nowrap hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-60"
                 >
-                  Sign Up
+                  {subscribing ? 'Joining...' : 'Sign Up'}
                 </button>
               </div>
               {emailError && (

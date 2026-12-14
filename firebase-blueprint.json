@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated customer profile synced with Google Sign-In email and boutique Admin Panel records.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication UID matching the document ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 100,
+          "description": "Verified Google account email address."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Customer full name."
+        },
+        "initials": {
+          "type": "string",
+          "maxLength": 6
+        },
+        "avatar": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "postalCode": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "customerId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "tier": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "crumbsBalance": {
+          "type": "integer"
+        },
+        "totalOrders": {
+          "type": "integer"
+        },
+        "lifetimeSpend": {
+          "type": "number"
+        },
+        "lastOrderDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "favoriteItem": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "memberSince": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "name", "crumbsBalance", "createdAt", "updatedAt"]
+    },
+    "UserOrderRef": {
+      "title": "UserOrderRef",
+      "description": "Owner-scoped reference to an order created by the authenticated Google user and synced with the Admin Panel.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderNumber": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "total": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "paymentStatus": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "deliveryDate": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "ownerUid",
+        "orderNumber",
+        "customerEmail",
+        "title",
+        "total",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Authenticated customer profile document keyed by Firebase UID."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/UserOrderRef"
+      },
+      "description": "Owner-scoped order references linked to the signed-in Google email account."
+    }
+  }
+}

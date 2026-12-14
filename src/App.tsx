@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
+import { Component, ErrorInfo, ReactNode, useEffect } from 'react';
 import { Provider } from 'react-redux';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { CartDrawer } from './components/CartDrawer';
@@ -6,6 +7,7 @@ import { Footer } from './components/Footer';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { Navbar } from './components/Navbar';
 import { ToastBanner } from './components/ToastBanner';
+import { auth } from './firebase';
 import { AccountPage } from './pages/AccountPage';
 import { BagPage } from './pages/BagPage';
 import { CheckoutPage } from './pages/CheckoutPage';
@@ -16,8 +18,53 @@ import { LoginPage } from './pages/LoginPage';
 import { OurStoryPage } from './pages/OurStoryPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { TrackOrderPage } from './pages/TrackOrderPage';
-import { VerifyOtpPage } from './pages/VerifyOtpPage';
-import { store, useAppSelector } from './store';
+import { store, useAppDispatch, useAppSelector } from './store';
+import {
+  fetchCommissions,
+  fetchStorefrontConfig,
+  hydrateGoogleSession,
+  setAuthReadySignedOut,
+} from './store/accountSlice';
+import { fetchProducts, fetchReviews } from './store/catalogSlice';
+
+class AppErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error.message || 'An unexpected error occurred.' };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('Application error:', error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-surface text-on-surface px-6">
+          <div className="max-w-md w-full bg-surface-container-lowest rounded-3xl p-8 card-shadow text-center space-y-4">
+            <h1 className="font-serif text-2xl text-on-surface">Something went wrong</h1>
+            <p className="text-sm text-on-surface-variant">{this.state.message}</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-6 py-3 bg-primary text-on-primary rounded-xl text-sm font-semibold cursor-pointer"
+            >
+              Reload Page
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -28,7 +75,9 @@ function ScrollToTop() {
 }
 
 function AppShell() {
+  const dispatch = useAppDispatch();
   const theme = useAppSelector((s) => s.ui.theme);
+  const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -38,6 +87,40 @@ function AppShell() {
       root.classList.remove('dark');
     }
   }, [theme]);
+
+  useEffect(() => {
+    dispatch(fetchStorefrontConfig());
+    dispatch(fetchProducts());
+    dispatch(fetchReviews());
+  }, [dispatch]);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      const { signingIn, isAuthenticated: alreadyAuthed, uid } = store.getState().account.auth;
+      if (firebaseUser && firebaseUser.email) {
+        if (signingIn || (alreadyAuthed && uid === firebaseUser.uid)) {
+          return;
+        }
+        dispatch(
+          hydrateGoogleSession({
+            uid: firebaseUser.uid,
+            email: firebaseUser.email,
+            displayName: firebaseUser.displayName,
+            photoURL: firebaseUser.photoURL,
+          })
+        );
+      } else if (!signingIn) {
+        dispatch(setAuthReadySignedOut());
+      }
+    });
+    return unsubscribe;
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      dispatch(fetchCommissions());
+    }
+  }, [dispatch, isAuthenticated]);
 
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
@@ -52,7 +135,6 @@ function AppShell() {
           <Route path="/bag" element={<BagPage />} />
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/verify-otp" element={<VerifyOtpPage />} />
           <Route path="/track-order" element={<TrackOrderPage />} />
           <Route path="/track-order/:orderId" element={<TrackOrderPage />} />
           <Route path="/account" element={<AccountPage />} />
@@ -71,10 +153,12 @@ function AppShell() {
 
 export default function App() {
   return (
-    <Provider store={store}>
-      <BrowserRouter>
-        <AppShell />
-      </BrowserRouter>
-    </Provider>
+    <AppErrorBoundary>
+      <Provider store={store}>
+        <BrowserRouter>
+          <AppShell />
+        </BrowserRouter>
+      </Provider>
+    </AppErrorBoundary>
   );
 }

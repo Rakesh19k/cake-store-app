@@ -3,7 +3,9 @@ import {
   Banknote,
   CheckCircle2,
   CreditCard,
+  Loader2,
   Lock,
+  Mail,
   Minus,
   Plus,
   ShieldCheck,
@@ -13,26 +15,35 @@ import { FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArtisanImage } from '../components/ArtisanImage';
 import { useAppDispatch, useAppSelector } from '../store';
-import { placeOrder } from '../store/accountSlice';
+import { createStorefrontOrder } from '../store/accountSlice';
 import { clearCart, updateQuantity } from '../store/cartSlice';
 import { showToast } from '../store/uiSlice';
 import {
+  extractPhoneSubscriberDigits,
+  formatCardExpiryInput,
+  getMinDateString,
   validateCardCvc,
   validateCardExpiry,
   validateCardNumber,
+  validateCityName,
   validateDateMinDays,
+  validateEmail,
   validateMobileDigits,
+  validatePersonName,
   validatePostalCode,
   validateRequiredText,
 } from '../utils/validation';
 
 type PaymentMethod = 'card' | 'apple_pay' | 'cod';
-type DeliveryWindow = 'Morning (9am - 12pm)' | 'Afternoon (1pm - 5pm)';
+
+const FALLBACK_WINDOWS = ['Morning (9am - 12pm)', 'Afternoon (1pm - 5pm)'];
+const FALLBACK_VENUES = ['Private Residence', 'Hotel / Concierge', 'Event Venue', 'Office'];
 
 interface CheckoutErrors {
   firstName?: string | null;
   lastName?: string | null;
   phone?: string | null;
+  email?: string | null;
   address?: string | null;
   city?: string | null;
   postalCode?: string | null;
@@ -43,6 +54,13 @@ interface CheckoutErrors {
   codConfirmed?: string | null;
 }
 
+interface ConfirmedOrderInfo {
+  id: string;
+  orderNumber: string;
+  total: number;
+  paymentStatus: string;
+}
+
 export function CheckoutPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -51,18 +69,25 @@ export function CheckoutPage() {
   const promoDiscount = useAppSelector((s) => s.cart.promoDiscount);
   const profile = useAppSelector((s) => s.account.profile);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
+  const placingOrder = useAppSelector((s) => s.account.placingOrder);
+  const config = useAppSelector((s) => s.account.config);
+
+  const deliveryWindows = config?.deliveryWindows?.length ? config.deliveryWindows : FALLBACK_WINDOWS;
+  const deliveryVenues = config?.deliveryVenues?.length ? config.deliveryVenues : FALLBACK_VENUES;
 
   const nameParts = profile.name.split(' ');
-  const [firstName, setFirstName] = useState(nameParts[0] || 'Isabella');
-  const [lastName, setLastName] = useState(nameParts.slice(1).join(' ') || 'Rossi');
-  const [phone, setPhone] = useState(profile.phone || '+1 9876543210');
-  const [address, setAddress] = useState(profile.address || '123 Artisan Way, Suite 400');
-  const [city, setCity] = useState(profile.city || 'New York');
-  const [postalCode, setPostalCode] = useState(profile.postalCode || '10001');
+  const [firstName, setFirstName] = useState(nameParts[0] || '');
+  const [lastName, setLastName] = useState(nameParts.slice(1).join(' ') || '');
+  const [phone, setPhone] = useState(profile.phone || '');
+  const [email, setEmail] = useState(profile.email || '');
+  const [address, setAddress] = useState(profile.address || '');
+  const [city, setCity] = useState(profile.city || '');
+  const [postalCode, setPostalCode] = useState(profile.postalCode || '');
+  const [deliveryVenue, setDeliveryVenue] = useState(deliveryVenues[0]);
 
   const defaultDate = new Date(Date.now() + 3 * 86400000).toISOString().split('T')[0];
   const [deliveryDate, setDeliveryDate] = useState(defaultDate);
-  const [deliveryWindow, setDeliveryWindow] = useState<DeliveryWindow>('Morning (9am - 12pm)');
+  const [deliveryWindow, setDeliveryWindow] = useState(deliveryWindows[0]);
   const [instructions, setInstructions] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('card');
 
@@ -72,11 +97,24 @@ export function CheckoutPage() {
   const [codConfirmed, setCodConfirmed] = useState(true);
 
   const [errors, setErrors] = useState<CheckoutErrors>({});
-  const [confirmedOrderId, setConfirmedOrderId] = useState<string | null>(null);
-  const [confirmedTotal, setConfirmedTotal] = useState<number>(0);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isAuthorizingPayment, setIsAuthorizingPayment] = useState(false);
+  const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrderInfo | null>(null);
 
   useEffect(() => {
-    if (confirmedOrderId) return;
+    const parts = profile.name.trim().split(/\s+/);
+    if (!firstName && parts[0]) setFirstName(parts[0]);
+    if (!lastName && parts.length > 1) setLastName(parts.slice(1).join(' '));
+    if (!phone && profile.phone) setPhone(profile.phone);
+    if (!email && profile.email) setEmail(profile.email);
+    if (!address && profile.address) setAddress(profile.address);
+    if (!city && profile.city) setCity(profile.city);
+    if (!postalCode && profile.postalCode) setPostalCode(profile.postalCode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
+
+  useEffect(() => {
+    if (confirmedOrder) return;
 
     if (cartItems.length === 0) {
       dispatch(
@@ -91,28 +129,30 @@ export function CheckoutPage() {
     if (!isAuthenticated) {
       dispatch(
         showToast({
-          message: 'Please sign in with your mobile number to proceed to checkout.',
+          message: 'Please sign in with Google to proceed to checkout.',
         })
       );
       navigate('/login?redirect=/bag', { replace: true });
     }
-  }, [cartItems.length, isAuthenticated, confirmedOrderId, dispatch, navigate]);
+  }, [cartItems.length, isAuthenticated, confirmedOrder, dispatch, navigate]);
 
   const subtotal = cartItems.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
-  const deliveryFee = cartItems.length > 0 ? 12 : 0;
+  const configuredFee = config?.deliveryFee ?? 12;
+  const deliveryFee = cartItems.length > 0 ? configuredFee : 0;
   const total = Math.max(0, subtotal + deliveryFee - promoDiscount);
 
-  if (!confirmedOrderId && (cartItems.length === 0 || !isAuthenticated)) {
+  if (!confirmedOrder && (cartItems.length === 0 || !isAuthenticated)) {
     return null;
   }
 
   const validateAll = (): CheckoutErrors => {
     const next: CheckoutErrors = {
-      firstName: validateRequiredText(firstName, 'First name', 2),
-      lastName: validateRequiredText(lastName, 'Last name', 2),
+      firstName: validatePersonName(firstName, 'First name', 2),
+      lastName: validatePersonName(lastName, 'Last name', 2),
       phone: validateMobileDigits(phone),
+      email: validateEmail(email),
       address: validateRequiredText(address, 'Street address', 5),
-      city: validateRequiredText(city, 'City', 2),
+      city: validateCityName(city, 'City'),
       postalCode: validatePostalCode(postalCode),
       deliveryDate: validateDateMinDays(deliveryDate, 2, 'Delivery date'),
     };
@@ -128,8 +168,9 @@ export function CheckoutPage() {
     return next;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     if (cartItems.length === 0) {
       dispatch(showToast({ message: 'Your bag is empty. Add a confection first.' }));
       return;
@@ -143,58 +184,76 @@ export function CheckoutPage() {
       return;
     }
 
-    const orderNum = `ORD-${Math.floor(3000 + Math.random() * 6999)}`;
-    const primaryItem = cartItems[0];
-    const nowLabel = new Date().toLocaleDateString('en-US', {
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric',
-    });
     const deliveryDateFormatted = new Date(`${deliveryDate}T00:00:00`).toLocaleDateString('en-US', {
-      month: 'long',
+      month: 'short',
       day: 'numeric',
       year: 'numeric',
     });
-    const placedTime = new Date().toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    const last4 = cardNumber.replace(/\D/g, '').slice(-4);
 
-    dispatch(
-      placeOrder({
-        id: orderNum,
-        title:
-          cartItems.length > 1
-            ? `${primaryItem.name} + ${cartItems.length - 1} more`
-            : primaryItem.name,
-        date: nowLabel,
-        deliveryDate: deliveryDateFormatted,
-        subtotal,
-        deliveryFee,
-        discount: promoDiscount,
-        total,
-        status: 'Processing',
-        trackingStageIndex: 1,
-        image: primaryItem.image,
-        itemsCount: cartItems.reduce((sum, i) => sum + i.quantity, 0),
-        items: cartItems,
-        paymentMethod,
-        deliveryWindow,
-        shippingAddress: `${address.trim()}, ${city.trim()} ${postalCode.trim()}`,
-        recipientName: `${firstName.trim()} ${lastName.trim()}`,
-        customerPhone: phone.trim(),
-        specialInstructions: instructions.trim() || undefined,
-        courierName: 'Assigned upon Floral QC completion',
-        stageTimestamps: [placedTime, placedTime, '', '', ''],
-      })
-    );
-    setConfirmedOrderId(orderNum);
-    setConfirmedTotal(total);
-    dispatch(clearCart());
-    dispatch(showToast({ message: `Order #${orderNum} is now processing!` }));
+    setIsAuthorizingPayment(true);
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    setIsAuthorizingPayment(false);
+
+    try {
+      const created = await dispatch(
+        createStorefrontOrder({
+          recipientName: `${firstName.trim()} ${lastName.trim()}`,
+          customerPhone: phone.trim(),
+          customerEmail: email.trim(),
+          shippingAddress: `${address.trim()}, ${city.trim()} ${postalCode.trim()}`,
+          city: city.trim(),
+          postalCode: postalCode.trim(),
+          deliveryVenue,
+          deliveryDate: deliveryDateFormatted,
+          deliveryWindow,
+          paymentMethod,
+          paymentLast4: paymentMethod === 'card' ? last4 : undefined,
+          subtotal,
+          deliveryFee,
+          discount: promoDiscount,
+          total,
+          specialInstructions: instructions.trim() || undefined,
+          items: cartItems.map((item) => ({
+            productId: item.productId,
+            name: item.name,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+            flavour: item.flavour,
+            sizeLabel: item.sizeLabel,
+          })),
+        })
+      ).unwrap();
+
+      const resolvedStatus =
+        created.paymentStatus ||
+        (paymentMethod === 'cod'
+          ? 'Pending (Cash on Delivery)'
+          : paymentMethod === 'apple_pay'
+            ? 'Paid (Apple Pay Demo)'
+            : `Paid (Demo Card${last4 ? ` •••• ${last4}` : ''})`);
+
+      setConfirmedOrder({
+        id: created.id.replace(/^#/, ''),
+        orderNumber: created.orderNumber || `#${created.id.replace(/^#/, '')}`,
+        total: created.total ?? total,
+        paymentStatus: resolvedStatus,
+      });
+      dispatch(clearCart());
+      dispatch(
+        showToast({
+          message: `Order ${created.orderNumber || `#${created.id.replace(/^#/, '')}`} synced to kitchen!`,
+        })
+      );
+    } catch (err) {
+      const message =
+        typeof err === 'string' ? err : 'Unable to submit order to database. Please try again.';
+      setSubmitError(message);
+      dispatch(showToast({ message }));
+    }
   };
 
-  if (confirmedOrderId) {
+  if (confirmedOrder) {
     return (
       <div className="max-w-2xl mx-auto px-6 py-16 md:py-24 text-center pb-28">
         <div className="bg-surface-container-lowest rounded-[2.5rem] p-8 md:p-14 card-shadow space-y-6">
@@ -202,32 +261,33 @@ export function CheckoutPage() {
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <p className="text-xs uppercase tracking-[0.25em] text-primary font-bold">
-            Order #{confirmedOrderId} · Processing
+            Order {confirmedOrder.orderNumber} · Synced &amp; Pending
           </p>
           <h1 className="font-serif text-3xl md:text-4xl text-on-surface">
             Your Celebration is Being Crafted
           </h1>
           <p className="text-on-surface-variant text-sm md:text-base leading-relaxed">
-            Thank you, {firstName}. Our sensory kitchen has started preparing your order for{' '}
+            Thank you, {firstName}. Your order has been recorded in our kitchen queue for{' '}
             <strong className="text-on-surface">{deliveryWindow}</strong> on{' '}
             <strong className="text-on-surface">{deliveryDate}</strong>.
           </p>
-          <div className="bg-surface-container-low rounded-2xl p-5 flex justify-between items-center text-sm">
-            <span className="text-on-surface-variant">
-              {paymentMethod === 'cod'
-                ? 'Amount Due on Delivery'
-                : paymentMethod === 'apple_pay'
-                ? 'Paid via Apple Pay'
-                : 'Paid via Card'}
-            </span>
-            <span className="font-serif text-2xl text-primary tabular-nums">
-              ${confirmedTotal.toFixed(2)}
+          <div className="bg-surface-container-low rounded-2xl p-5 flex justify-between items-center text-sm gap-4">
+            <div className="text-left">
+              <p className="text-[11px] uppercase tracking-widest text-on-surface-variant font-bold">
+                Payment Status
+              </p>
+              <p className="text-sm font-semibold text-on-surface mt-0.5">
+                {confirmedOrder.paymentStatus}
+              </p>
+            </div>
+            <span className="font-serif text-2xl text-primary tabular-nums shrink-0">
+              ${confirmedOrder.total.toFixed(2)}
             </span>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 pt-4 justify-center">
             <button
               type="button"
-              onClick={() => navigate(`/track-order/${confirmedOrderId}`)}
+              onClick={() => navigate(`/track-order/${confirmedOrder.id}`)}
               className="px-7 py-3.5 bg-primary text-on-primary rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-lg cursor-pointer"
             >
               <span>Track Live Order</span>
@@ -262,8 +322,8 @@ export function CheckoutPage() {
             to="/login?redirect=/checkout"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-surface-container-low text-primary text-xs font-bold uppercase tracking-wider hover:bg-surface-container-high transition-colors w-fit"
           >
-            <Smartphone className="w-4 h-4" />
-            <span>Sign In with Mobile OTP</span>
+            <Mail className="w-4 h-4" />
+            <span>Sign In with Google</span>
           </Link>
         )}
       </div>
@@ -283,18 +343,25 @@ export function CheckoutPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-1.5">
                 <label className="text-xs uppercase tracking-widest text-on-surface-variant font-medium">
-                  First Name
+                  First Name *
                 </label>
                 <input
                   type="text"
+                  maxLength={50}
                   value={firstName}
                   onChange={(e) => {
                     setFirstName(e.target.value);
                     setErrors((prev) => ({
                       ...prev,
-                      firstName: validateRequiredText(e.target.value, 'First name', 2),
+                      firstName: validatePersonName(e.target.value, 'First name', 2),
                     }));
                   }}
+                  onBlur={() =>
+                    setErrors((prev) => ({
+                      ...prev,
+                      firstName: validatePersonName(firstName, 'First name', 2),
+                    }))
+                  }
                   aria-invalid={Boolean(errors.firstName)}
                   className={`w-full bg-surface-container-lowest border p-3.5 rounded-xl text-sm text-on-surface focus:outline-none ${
                     errors.firstName ? 'border-red-500' : 'border-outline-variant/30 focus:border-primary'
@@ -307,18 +374,25 @@ export function CheckoutPage() {
 
               <div className="space-y-1.5">
                 <label className="text-xs uppercase tracking-widest text-on-surface-variant font-medium">
-                  Last Name
+                  Last Name *
                 </label>
                 <input
                   type="text"
+                  maxLength={50}
                   value={lastName}
                   onChange={(e) => {
                     setLastName(e.target.value);
                     setErrors((prev) => ({
                       ...prev,
-                      lastName: validateRequiredText(e.target.value, 'Last name', 2),
+                      lastName: validatePersonName(e.target.value, 'Last name', 2),
                     }));
                   }}
+                  onBlur={() =>
+                    setErrors((prev) => ({
+                      ...prev,
+                      lastName: validatePersonName(lastName, 'Last name', 2),
+                    }))
+                  }
                   aria-invalid={Boolean(errors.lastName)}
                   className={`w-full bg-surface-container-lowest border p-3.5 rounded-xl text-sm text-on-surface focus:outline-none ${
                     errors.lastName ? 'border-red-500' : 'border-outline-variant/30 focus:border-primary'
@@ -329,17 +403,35 @@ export function CheckoutPage() {
                 )}
               </div>
 
-              <div className="sm:col-span-2 space-y-1.5">
-                <label className="text-xs uppercase tracking-widest text-on-surface-variant font-medium">
-                  Contact Mobile Number (for live delivery SMS)
-                </label>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs uppercase tracking-widest text-on-surface-variant font-medium">
+                    10-Digit Delivery Mobile *
+                  </label>
+                  <span
+                    className={`text-[11px] font-semibold tabular-nums ${
+                      extractPhoneSubscriberDigits(phone, true).length === 10
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-on-surface-variant'
+                    }`}
+                  >
+                    {extractPhoneSubscriberDigits(phone, true).length}/10 digits
+                  </span>
+                </div>
                 <input
                   type="tel"
+                  inputMode="tel"
+                  maxLength={20}
                   value={phone}
                   onChange={(e) => {
-                    setPhone(e.target.value);
-                    setErrors((prev) => ({ ...prev, phone: validateMobileDigits(e.target.value) }));
+                    const sanitized = e.target.value.replace(/[^\d+\s()-]/g, '');
+                    setPhone(sanitized);
+                    setErrors((prev) => ({ ...prev, phone: validateMobileDigits(sanitized) }));
                   }}
+                  onBlur={() =>
+                    setErrors((prev) => ({ ...prev, phone: validateMobileDigits(phone) }))
+                  }
+                  placeholder="10-digit mobile number"
                   aria-invalid={Boolean(errors.phone)}
                   className={`w-full bg-surface-container-lowest border p-3.5 rounded-xl text-sm text-on-surface tabular-nums focus:outline-none ${
                     errors.phone ? 'border-red-500' : 'border-outline-variant/30 focus:border-primary'
@@ -350,12 +442,50 @@ export function CheckoutPage() {
                 )}
               </div>
 
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs uppercase tracking-widest text-on-surface-variant font-medium">
+                    Google Receipt Email *
+                  </label>
+                  {profile.email && (
+                    <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                      Google Account
+                    </span>
+                  )}
+                </div>
+                <input
+                  type="email"
+                  maxLength={100}
+                  value={email}
+                  readOnly={Boolean(profile.email)}
+                  onChange={(e) => {
+                    if (profile.email) return;
+                    setEmail(e.target.value);
+                    setErrors((prev) => ({ ...prev, email: validateEmail(e.target.value) }));
+                  }}
+                  onBlur={() => setErrors((prev) => ({ ...prev, email: validateEmail(email) }))}
+                  placeholder="you@example.com"
+                  aria-invalid={Boolean(errors.email)}
+                  className={`w-full border p-3.5 rounded-xl text-sm focus:outline-none ${
+                    profile.email
+                      ? 'bg-surface-container text-on-surface-variant border-outline-variant/25 cursor-not-allowed'
+                      : errors.email
+                        ? 'bg-surface-container-lowest text-on-surface border-red-500'
+                        : 'bg-surface-container-lowest text-on-surface border-outline-variant/30 focus:border-primary'
+                  }`}
+                />
+                {errors.email && (
+                  <p className="text-xs text-red-600 dark:text-red-400">{errors.email}</p>
+                )}
+              </div>
+
               <div className="sm:col-span-2 space-y-1.5">
                 <label className="text-xs uppercase tracking-widest text-on-surface-variant font-medium">
-                  Address
+                  Address *
                 </label>
                 <input
                   type="text"
+                  maxLength={160}
                   value={address}
                   onChange={(e) => {
                     setAddress(e.target.value);
@@ -364,6 +494,13 @@ export function CheckoutPage() {
                       address: validateRequiredText(e.target.value, 'Street address', 5),
                     }));
                   }}
+                  onBlur={() =>
+                    setErrors((prev) => ({
+                      ...prev,
+                      address: validateRequiredText(address, 'Street address', 5),
+                    }))
+                  }
+                  placeholder="Street number, suite or apartment"
                   aria-invalid={Boolean(errors.address)}
                   className={`w-full bg-surface-container-lowest border p-3.5 rounded-xl text-sm text-on-surface focus:outline-none ${
                     errors.address ? 'border-red-500' : 'border-outline-variant/30 focus:border-primary'
@@ -376,47 +513,70 @@ export function CheckoutPage() {
 
               <div className="space-y-1.5">
                 <label className="text-xs uppercase tracking-widest text-on-surface-variant font-medium">
-                  City
+                  City *
                 </label>
                 <input
                   type="text"
+                  maxLength={60}
                   value={city}
                   onChange={(e) => {
                     setCity(e.target.value);
                     setErrors((prev) => ({
                       ...prev,
-                      city: validateRequiredText(e.target.value, 'City', 2),
+                      city: validateCityName(e.target.value, 'City'),
                     }));
                   }}
-                  aria-invalid={Boolean(errors.city)}
-                  className={`w-full bg-surface-container-lowest border p-3.5 rounded-xl text-sm text-on-surface focus:outline-none ${
-                    errors.city ? 'border-red-500' : 'border-outline-variant/30 focus:border-primary'
-                  }`}
-                />
-                {errors.city && (
-                  <p className="text-xs text-red-600 dark:text-red-400">{errors.city}</p>
-                )}
-              </div>
+                  onBlur={() =>
+                    setErrors((prev) => ({ ...prev, city: validateCityName(city, 'City') }))
+                  }
+                    placeholder="City"
+                    aria-invalid={Boolean(errors.city)}
+                    className={`w-full bg-surface-container-lowest border p-3.5 rounded-xl text-sm text-on-surface focus:outline-none ${
+                      errors.city ? 'border-red-500' : 'border-outline-variant/30 focus:border-primary'
+                    }`}
+                  />
+                  {errors.city && (
+                    <p className="text-xs text-red-600 dark:text-red-400">{errors.city}</p>
+                  )}
+                </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs uppercase tracking-widest text-on-surface-variant font-medium">
-                  Postal Code
-                </label>
-                <input
-                  type="text"
-                  value={postalCode}
-                  onChange={(e) => {
-                    setPostalCode(e.target.value);
-                    setErrors((prev) => ({
-                      ...prev,
-                      postalCode: validatePostalCode(e.target.value),
-                    }));
-                  }}
-                  aria-invalid={Boolean(errors.postalCode)}
-                  className={`w-full bg-surface-container-lowest border p-3.5 rounded-xl text-sm text-on-surface tabular-nums focus:outline-none ${
-                    errors.postalCode ? 'border-red-500' : 'border-outline-variant/30 focus:border-primary'
-                  }`}
-                />
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs uppercase tracking-widest text-on-surface-variant font-medium">
+                      6-Digit Postal Code *
+                    </label>
+                    <span
+                      className={`text-[11px] font-semibold tabular-nums ${
+                        postalCode.replace(/\D/g, '').length === 6
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-on-surface-variant'
+                      }`}
+                    >
+                      {postalCode.replace(/\D/g, '').length}/6 digits
+                    </span>
+                  </div>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={postalCode}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+                      setPostalCode(digits);
+                      setErrors((prev) => ({
+                        ...prev,
+                        postalCode: validatePostalCode(digits),
+                      }));
+                    }}
+                    onBlur={() =>
+                      setErrors((prev) => ({ ...prev, postalCode: validatePostalCode(postalCode) }))
+                    }
+                    placeholder="6-digit postal code"
+                    aria-invalid={Boolean(errors.postalCode)}
+                    className={`w-full bg-surface-container-lowest border p-3.5 rounded-xl text-sm text-on-surface tabular-nums focus:outline-none ${
+                      errors.postalCode ? 'border-red-500' : 'border-outline-variant/30 focus:border-primary'
+                    }`}
+                  />
                 {errors.postalCode && (
                   <p className="text-xs text-red-600 dark:text-red-400">{errors.postalCode}</p>
                 )}
@@ -437,10 +597,11 @@ export function CheckoutPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <label className="text-xs uppercase tracking-widest text-on-surface-variant font-medium block">
-                    Preferred Delivery Date
+                    Preferred Delivery Date *
                   </label>
                   <input
                     type="date"
+                    min={getMinDateString(2)}
                     value={deliveryDate}
                     onChange={(e) => {
                       setDeliveryDate(e.target.value);
@@ -449,6 +610,12 @@ export function CheckoutPage() {
                         deliveryDate: validateDateMinDays(e.target.value, 2, 'Delivery date'),
                       }));
                     }}
+                    onBlur={() =>
+                      setErrors((prev) => ({
+                        ...prev,
+                        deliveryDate: validateDateMinDays(deliveryDate, 2, 'Delivery date'),
+                      }))
+                    }
                     aria-invalid={Boolean(errors.deliveryDate)}
                     className={`w-full bg-surface-container-lowest border p-3.5 rounded-xl text-sm text-on-surface focus:outline-none ${
                       errors.deliveryDate
@@ -472,51 +639,85 @@ export function CheckoutPage() {
                     Delivery Time Window
                   </span>
                   <div className="grid grid-cols-2 gap-2.5">
-                    {(['Morning (9am - 12pm)', 'Afternoon (1pm - 5pm)'] as DeliveryWindow[]).map(
-                      (win) => {
-                        const active = deliveryWindow === win;
-                        return (
-                          <button
-                            key={win}
-                            type="button"
-                            onClick={() => setDeliveryWindow(win)}
-                            className={`py-3 px-3 rounded-xl border-2 text-xs md:text-sm font-medium transition-all cursor-pointer ${
-                              active
-                                ? 'border-primary bg-primary-container/25 text-primary font-semibold'
-                                : 'border-transparent bg-surface-container-lowest text-on-surface-variant hover:border-outline-variant'
-                            }`}
-                          >
-                            {win}
-                          </button>
-                        );
-                      }
-                    )}
+                    {deliveryWindows.map((win) => {
+                      const active = deliveryWindow === win;
+                      return (
+                        <button
+                          key={win}
+                          type="button"
+                          onClick={() => setDeliveryWindow(win)}
+                          className={`py-3 px-3 rounded-xl border-2 text-xs md:text-sm font-medium transition-all cursor-pointer ${
+                            active
+                              ? 'border-primary bg-primary-container/25 text-primary font-semibold'
+                              : 'border-transparent bg-surface-container-lowest text-on-surface-variant hover:border-outline-variant'
+                          }`}
+                        >
+                          {win}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-xs uppercase tracking-widest text-on-surface-variant font-medium block">
-                  Special Handling Instructions
-                </label>
-                <textarea
-                  rows={3}
-                  value={instructions}
-                  onChange={(e) => setInstructions(e.target.value)}
-                  placeholder="Gate access codes or specific door instructions..."
-                  className="w-full bg-surface-container-lowest border border-outline-variant/30 focus:border-primary focus:outline-none p-4 rounded-xl text-sm text-on-surface placeholder:text-outline resize-none"
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label
+                    htmlFor="delivery-venue"
+                    className="text-xs uppercase tracking-widest text-on-surface-variant font-medium block"
+                  >
+                    Delivery Venue Type
+                  </label>
+                  <select
+                    id="delivery-venue"
+                    value={deliveryVenue}
+                    onChange={(e) => setDeliveryVenue(e.target.value)}
+                    className="w-full bg-surface-container-lowest border border-outline-variant/30 focus:border-primary focus:outline-none p-3.5 rounded-xl text-sm text-on-surface"
+                  >
+                    {deliveryVenues.map((v) => (
+                      <option key={v} value={v}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs uppercase tracking-widest text-on-surface-variant font-medium block">
+                      Special Handling Instructions
+                    </label>
+                    <span className="text-[11px] text-on-surface-variant tabular-nums">
+                      {instructions.length}/300
+                    </span>
+                  </div>
+                  <textarea
+                    rows={2}
+                    maxLength={300}
+                    value={instructions}
+                    onChange={(e) => setInstructions(e.target.value)}
+                    placeholder="Gate access codes or concierge bell instructions..."
+                    className="w-full bg-surface-container-lowest border border-outline-variant/30 focus:border-primary focus:outline-none p-3.5 rounded-xl text-sm text-on-surface placeholder:text-outline resize-none"
+                  />
+                </div>
               </div>
             </div>
           </section>
 
-          {/* Step 3: Payment Method (Card, Apple Pay, Cash on Delivery) */}
+          {/* Step 3: Payment Method (Demo Card, Apple Pay, Cash on Delivery) */}
           <section className="space-y-6">
-            <div className="flex items-center gap-4">
-              <span className="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-serif text-lg shrink-0">
-                3
-              </span>
-              <h2 className="font-serif text-2xl text-on-surface">Payment Method</h2>
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              <div className="flex items-center gap-4">
+                <span className="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-serif text-lg shrink-0">
+                  3
+                </span>
+                <div>
+                  <h2 className="font-serif text-2xl text-on-surface">Payment Method</h2>
+                  <p className="text-xs text-on-surface-variant">
+                    Demo payment authorization — status is saved with your order.
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div className="space-y-4">
@@ -544,6 +745,11 @@ export function CheckoutPage() {
 
               {paymentMethod === 'card' && (
                 <div className="p-6 rounded-2xl bg-surface-container-low space-y-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-on-surface-variant font-medium">
+                      Simulated card authorization (status saved with order)
+                    </span>
+                  </div>
                   <div className="space-y-1.5">
                     <label className="text-xs uppercase tracking-widest text-on-surface-variant font-medium">
                       Card Number
@@ -552,9 +758,10 @@ export function CheckoutPage() {
                       <input
                         type="text"
                         inputMode="numeric"
+                        maxLength={23}
                         value={cardNumber}
                         onChange={(e) => {
-                          const raw = e.target.value.replace(/\D/g, '').slice(0, 16);
+                          const raw = e.target.value.replace(/\D/g, '').slice(0, 19);
                           const formatted = raw.replace(/(\d{4})(?=\d)/g, '$1 ');
                           setCardNumber(formatted);
                           setErrors((prev) => ({
@@ -562,6 +769,12 @@ export function CheckoutPage() {
                             cardNumber: validateCardNumber(formatted),
                           }));
                         }}
+                        onBlur={() =>
+                          setErrors((prev) => ({
+                            ...prev,
+                            cardNumber: validateCardNumber(cardNumber),
+                          }))
+                        }
                         placeholder="0000 0000 0000 0000"
                         aria-invalid={Boolean(errors.cardNumber)}
                         className={`w-full bg-surface-container-lowest border p-3.5 pr-10 rounded-xl text-sm text-on-surface tabular-nums focus:outline-none ${
@@ -584,14 +797,23 @@ export function CheckoutPage() {
                       </label>
                       <input
                         type="text"
+                        inputMode="numeric"
+                        maxLength={7}
                         value={expiry}
                         onChange={(e) => {
-                          setExpiry(e.target.value);
+                          const formatted = formatCardExpiryInput(e.target.value);
+                          setExpiry(formatted);
                           setErrors((prev) => ({
                             ...prev,
-                            expiry: validateCardExpiry(e.target.value),
+                            expiry: validateCardExpiry(formatted),
                           }));
                         }}
+                        onBlur={() =>
+                          setErrors((prev) => ({
+                            ...prev,
+                            expiry: validateCardExpiry(expiry),
+                          }))
+                        }
                         placeholder="MM / YY"
                         aria-invalid={Boolean(errors.expiry)}
                         className={`w-full bg-surface-container-lowest border p-3.5 rounded-xl text-sm text-on-surface tabular-nums focus:outline-none ${
@@ -615,12 +837,19 @@ export function CheckoutPage() {
                         maxLength={4}
                         value={cvc}
                         onChange={(e) => {
-                          setCvc(e.target.value);
+                          const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
+                          setCvc(digits);
                           setErrors((prev) => ({
                             ...prev,
-                            cvc: validateCardCvc(e.target.value),
+                            cvc: validateCardCvc(digits),
                           }));
                         }}
+                        onBlur={() =>
+                          setErrors((prev) => ({
+                            ...prev,
+                            cvc: validateCardCvc(cvc),
+                          }))
+                        }
                         placeholder="123"
                         aria-invalid={Boolean(errors.cvc)}
                         className={`w-full bg-surface-container-lowest border p-3.5 rounded-xl text-sm text-on-surface tabular-nums focus:outline-none ${
@@ -717,12 +946,33 @@ export function CheckoutPage() {
             </div>
           </section>
 
+          {submitError && (
+            <div
+              role="alert"
+              className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-sm text-red-700 dark:text-red-300 font-medium"
+            >
+              {submitError}
+            </div>
+          )}
+
           <button
             type="submit"
-            disabled={cartItems.length === 0}
-            className="w-full bg-primary text-on-primary py-5 rounded-2xl font-bold text-base shadow-xl hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50 tabular-nums"
+            disabled={cartItems.length === 0 || isAuthorizingPayment || placingOrder}
+            className="w-full bg-primary text-on-primary py-5 rounded-2xl font-bold text-base shadow-xl hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60 tabular-nums inline-flex items-center justify-center gap-2.5"
           >
-            Confirm Order &amp; Pay ${total.toFixed(2)}
+            {isAuthorizingPayment ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" />
+                <span>Authorizing Demo Payment...</span>
+              </>
+            ) : placingOrder ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" />
+                <span>Syncing Order to Kitchen...</span>
+              </>
+            ) : (
+              <span>Confirm Order &amp; Pay ${total.toFixed(2)}</span>
+            )}
           </button>
         </div>
 

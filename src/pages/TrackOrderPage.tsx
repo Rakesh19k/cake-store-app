@@ -1,31 +1,33 @@
 import {
+  AlertCircle,
   Check,
   CheckCircle2,
   ChefHat,
   ChevronRight,
   Clock,
   Flower2,
+  Loader2,
   MapPin,
   MessageSquareHeart,
   PackageCheck,
   Phone,
-  Play,
+  RefreshCw,
   RotateCcw,
   Search,
+  ShoppingBag,
   Sparkles,
   Star,
   Truck,
 } from 'lucide-react';
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArtisanImage } from '../components/ArtisanImage';
-import { ORDER_TIMELINE_STEPS } from '../data/catalog';
 import { useAppDispatch, useAppSelector } from '../store';
-import { advanceOrderStage } from '../store/accountSlice';
+import { fetchCustomerOrders, refreshSingleOrder } from '../store/accountSlice';
 import { addToCart } from '../store/cartSlice';
-import { addProductReview } from '../store/catalogSlice';
+import { submitProductReview } from '../store/catalogSlice';
 import { setCartOpen, showToast } from '../store/uiSlice';
-import { validateRequiredText } from '../utils/validation';
+import { validateOrderLookupId, validatePersonName, validateRequiredText } from '../utils/validation';
 
 const RATING_LABELS: Record<number, string> = {
   1: 'Needs refinement',
@@ -50,8 +52,11 @@ export function TrackOrderPage() {
 
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
   const orders = useAppSelector((s) => s.account.orders);
+  const loadingOrders = useAppSelector((s) => s.account.loadingOrders);
+  const ordersError = useAppSelector((s) => s.account.ordersError);
   const lastPlacedOrderId = useAppSelector((s) => s.account.lastPlacedOrderId);
   const profile = useAppSelector((s) => s.account.profile);
+  const config = useAppSelector((s) => s.account.config);
   const reviews = useAppSelector((s) => s.catalog.reviews);
   const products = useAppSelector((s) => s.catalog.products);
 
@@ -60,21 +65,24 @@ export function TrackOrderPage() {
       const target = `${location.pathname}${location.hash || ''}`;
       dispatch(
         showToast({
-          message: 'Please sign in with your mobile number to track your orders.',
+          message: 'Please sign in with Google to track your orders.',
         })
       );
       navigate(`/login?redirect=${encodeURIComponent(target)}`, { replace: true });
     }
   }, [isAuthenticated, location.pathname, location.hash, dispatch, navigate]);
 
-  const resolvedId = orderId || lastPlacedOrderId || orders[0]?.id || '';
+  const normalizedRouteId = orderId ? orderId.replace(/^#/, '').toLowerCase() : '';
+  const resolvedId = normalizedRouteId || lastPlacedOrderId?.replace(/^#/, '') || orders[0]?.id || '';
   const activeOrder =
-    orders.find((o) => o.id.toLowerCase() === resolvedId.replace(/^#/, '').toLowerCase()) ||
+    orders.find((o) => o.id.replace(/^#/, '').toLowerCase() === resolvedId.toLowerCase()) ||
     orders[0];
 
   const [lookupInput, setLookupInput] = useState(activeOrder?.id || '');
   const [lookupError, setLookupError] = useState<string | null>(null);
-  const [autoProgress, setAutoProgress] = useState(false);
+  const [isLookingUp, setIsLookingUp] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [liveAutoSync, setLiveAutoSync] = useState(false);
 
   // Completed-order feedback state
   const [selectedItemIdx, setSelectedItemIdx] = useState(0);
@@ -86,14 +94,32 @@ export function TrackOrderPage() {
   const [feedbackErrors, setFeedbackErrors] = useState<FeedbackErrors>({});
 
   const isOrderCompleted = Boolean(
-    activeOrder && (activeOrder.status === 'Delivered' || activeOrder.trackingStageIndex >= 4)
+    activeOrder &&
+      (activeOrder.status === 'Delivered' ||
+        activeOrder.rawStatus === 'completed' ||
+        activeOrder.trackingStageIndex >= 4)
   );
+  const isOrderRejected = Boolean(
+    activeOrder && (activeOrder.status === 'Rejected' || activeOrder.rawStatus === 'rejected')
+  );
+
+  // Initial sync of active order status when viewing page or switching order
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    if (orderId) {
+      dispatch(refreshSingleOrder(orderId));
+    } else if (orders.length === 0) {
+      dispatch(fetchCustomerOrders({ phone: profile.phone || undefined }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, orderId]);
 
   useEffect(() => {
     if (activeOrder) {
-      setLookupInput(activeOrder.id);
+      setLookupInput(activeOrder.id.replace(/^#/, ''));
       const firstUnreviewedIdx = activeOrder.items.findIndex(
-        (item) => !reviews.some((r) => r.orderId === activeOrder.id && r.productId === item.productId)
+        (item) =>
+          !reviews.some((r) => r.orderId === activeOrder.id && r.productId === item.productId)
       );
       setSelectedItemIdx(firstUnreviewedIdx >= 0 ? firstUnreviewedIdx : 0);
       setRating(0);
@@ -102,9 +128,12 @@ export function TrackOrderPage() {
       setComment('');
       setFeedbackErrors({});
     }
-    // Reset form only when switching to a different order
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeOrder?.id]);
+
+  useEffect(() => {
+    setAuthorName(profile.name);
+  }, [profile.name]);
 
   useEffect(() => {
     if (location.hash === '#order-feedback' && isOrderCompleted) {
@@ -115,23 +144,52 @@ export function TrackOrderPage() {
     }
   }, [location.hash, isOrderCompleted]);
 
+  const handleRefreshStatus = useCallback(
+    async (silent = false) => {
+      if (!activeOrder) return;
+      if (!silent) setIsRefreshing(true);
+      try {
+        const updated = await dispatch(refreshSingleOrder(activeOrder.id)).unwrap();
+        if (!silent) {
+          dispatch(
+            showToast({
+              message: `Order #${updated.id.replace(/^#/, '')} synced · ${updated.trackingLabel || updated.status}`,
+            })
+          );
+        }
+      } catch (err) {
+        if (!silent) {
+          dispatch(
+            showToast({
+              message: typeof err === 'string' ? err : 'Unable to refresh live order status.',
+            })
+          );
+        }
+      } finally {
+        if (!silent) setIsRefreshing(false);
+      }
+    },
+    [activeOrder, dispatch]
+  );
+
+  // Optional 10-second live sync polling from Admin Panel
   useEffect(() => {
-    if (!autoProgress || !activeOrder || activeOrder.trackingStageIndex >= 4) {
-      if (activeOrder && activeOrder.trackingStageIndex >= 4 && autoProgress) {
-        setAutoProgress(false);
+    if (!liveAutoSync || !activeOrder || isOrderCompleted || isOrderRejected) {
+      if (liveAutoSync && activeOrder && isOrderCompleted) {
+        setLiveAutoSync(false);
         dispatch(
           showToast({
-            message: `Order #${activeOrder.id} delivered! You can now rate your experience.`,
+            message: `Order #${activeOrder.id.replace(/^#/, '')} completed! You can now rate your experience.`,
           })
         );
       }
       return;
     }
     const timer = window.setInterval(() => {
-      dispatch(advanceOrderStage(activeOrder.id));
-    }, 2200);
+      handleRefreshStatus(true);
+    }, 10000);
     return () => window.clearInterval(timer);
-  }, [autoProgress, activeOrder, dispatch]);
+  }, [liveAutoSync, activeOrder, isOrderCompleted, isOrderRejected, handleRefreshStatus, dispatch]);
 
   const selectedItem = activeOrder?.items[selectedItemIdx] || activeOrder?.items[0];
 
@@ -151,20 +209,36 @@ export function TrackOrderPage() {
 
   const displayedRating = hoverRating || rating;
 
-  const handleLookup = (e: FormEvent) => {
+  const handleLookup = async (e: FormEvent) => {
     e.preventDefault();
-    const normalized = lookupInput.trim().replace(/^#/, '').toLowerCase();
-    if (!normalized) {
-      setLookupError('Please enter an order ID (e.g., ORD-2984).');
+    const formatErr = validateOrderLookupId(lookupInput);
+    if (formatErr) {
+      setLookupError(formatErr);
       return;
     }
-    const match = orders.find((o) => o.id.toLowerCase() === normalized);
-    if (!match) {
-      setLookupError(`No order found matching #${lookupInput.trim().replace(/^#/, '')}.`);
+    const cleaned = lookupInput.trim().replace(/^#/, '');
+
+    const localMatch = orders.find(
+      (o) => o.id.replace(/^#/, '').toLowerCase() === cleaned.toLowerCase()
+    );
+    if (localMatch) {
+      setLookupError(null);
+      navigate(`/track-order/${localMatch.id.replace(/^#/, '')}`);
       return;
     }
+
+    setIsLookingUp(true);
     setLookupError(null);
-    navigate(`/track-order/${match.id}`);
+    try {
+      const fetched = await dispatch(refreshSingleOrder(cleaned)).unwrap();
+      navigate(`/track-order/${fetched.id.replace(/^#/, '')}`);
+    } catch (err) {
+      setLookupError(
+        typeof err === 'string' ? err : `No order found matching #${cleaned}.`
+      );
+    } finally {
+      setIsLookingUp(false);
+    }
   };
 
   const handleReorder = () => {
@@ -186,7 +260,9 @@ export function TrackOrderPage() {
       );
     });
     dispatch(setCartOpen(true));
-    dispatch(showToast({ message: `Added items from #${activeOrder.id} to your bag.` }));
+    dispatch(
+      showToast({ message: `Added items from #${activeOrder.id.replace(/^#/, '')} to your bag.` })
+    );
   };
 
   const handleSelectOrderItem = (idx: number) => {
@@ -198,7 +274,7 @@ export function TrackOrderPage() {
     setFeedbackErrors({});
   };
 
-  const handleFeedbackSubmit = (e: FormEvent) => {
+  const handleFeedbackSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!activeOrder || !selectedItem || !isOrderCompleted) return;
 
@@ -206,7 +282,7 @@ export function TrackOrderPage() {
     if (rating < 1 || rating > 5) {
       errs.rating = 'Please select a star rating from 1 to 5.';
     }
-    const nameErr = validateRequiredText(authorName, 'Your name', 2);
+    const nameErr = validatePersonName(authorName, 'Your name', 2);
     if (nameErr) errs.authorName = nameErr;
 
     const titleErr = validateRequiredText(headline, 'Review headline', 3);
@@ -216,31 +292,42 @@ export function TrackOrderPage() {
     if (commentErr) errs.comment = commentErr;
 
     setFeedbackErrors(errs);
-    if (Object.keys(errs).length > 0) return;
+    if (Object.keys(errs).length > 0) {
+      dispatch(showToast({ message: 'Please complete the highlighted review fields.' }));
+      return;
+    }
 
-    dispatch(
-      addProductReview({
-        productId: selectedItem.productId,
-        orderId: activeOrder.id,
-        authorName: authorName.trim(),
-        rating,
-        title: headline.trim(),
-        comment: comment.trim(),
-        flavourPurchased: selectedItem.flavour,
-        verifiedOrder: true,
-      })
-    );
+    try {
+      await dispatch(
+        submitProductReview({
+          productId: selectedItem.productId,
+          orderId: activeOrder.id,
+          authorName: authorName.trim(),
+          rating,
+          title: headline.trim(),
+          comment: comment.trim(),
+          flavourPurchased: selectedItem.flavour,
+          verifiedOrder: true,
+        })
+      ).unwrap();
 
-    setRating(0);
-    setHoverRating(0);
-    setHeadline('');
-    setComment('');
-    setFeedbackErrors({});
-    dispatch(
-      showToast({
-        message: `Thank you! Your ${rating}-star review for ${selectedItem.name} is now live.`,
-      })
-    );
+      setRating(0);
+      setHoverRating(0);
+      setHeadline('');
+      setComment('');
+      setFeedbackErrors({});
+      dispatch(
+        showToast({
+          message: `Thank you! Your ${rating}-star review for ${selectedItem.name} is now live.`,
+        })
+      );
+    } catch (err) {
+      dispatch(
+        showToast({
+          message: typeof err === 'string' ? err : 'Unable to save review.',
+        })
+      );
+    }
   };
 
   const scrollToFeedback = () => {
@@ -254,19 +341,39 @@ export function TrackOrderPage() {
     return null;
   }
 
+  const fallbackSteps = config?.orderTimelineSteps || [];
+  const timelineSteps =
+    activeOrder?.trackingTimeline && activeOrder.trackingTimeline.length > 0
+      ? activeOrder.trackingTimeline.map((step, idx) => ({
+          id: step.id || `step-${idx}`,
+          title: step.title,
+          description: step.description,
+          timestamp: step.timestamp,
+          completed: isOrderCompleted ? true : Boolean(step.completed),
+          active: !isOrderCompleted && !isOrderRejected && Boolean(step.active),
+        }))
+      : fallbackSteps.map((step, idx) => ({
+          id: step.stage,
+          title: step.stage,
+          description: step.description,
+          timestamp: activeOrder?.stageTimestamps[idx] || '',
+          completed: activeOrder ? idx < activeOrder.trackingStageIndex : false,
+          active: activeOrder ? idx === activeOrder.trackingStageIndex : false,
+        }));
+
   return (
     <div className="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-14 pb-28 md:pb-16 space-y-10">
       {/* Header + Order Search */}
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
           <span className="text-xs uppercase tracking-[0.2em] text-primary font-bold block mb-2">
-            Live Studio Fulfillment
+            Live Kitchen &amp; Dispatch Feed
           </span>
           <h1 className="font-serif text-4xl md:text-5xl text-on-surface tracking-tight">
             Track Your Order
           </h1>
           <p className="text-sm md:text-base text-on-surface-variant mt-2">
-            Follow every stage from slow-baking in our kitchen to chilled arrival at your door.
+            Real-time order updates synced directly from our boutique kitchen team.
           </p>
         </div>
 
@@ -276,21 +383,30 @@ export function TrackOrderPage() {
               <Search className="w-4 h-4 text-outline absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
+                maxLength={24}
                 value={lookupInput}
                 onChange={(e) => {
-                  setLookupInput(e.target.value);
-                  setLookupError(null);
+                  const val = e.target.value;
+                  setLookupInput(val);
+                  setLookupError(val.trim() ? validateOrderLookupId(val) : null);
                 }}
-                placeholder="Order ID (e.g. ORD-2984)"
+                placeholder="Order ID (e.g. SC-9054)"
                 aria-label="Order ID"
-                className="w-full bg-surface-container-lowest border border-outline-variant/35 rounded-xl py-3 pl-10 pr-3 text-sm text-on-surface uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-primary/40"
+                aria-invalid={Boolean(lookupError)}
+                className={`w-full bg-surface-container-lowest border rounded-xl py-3 pl-10 pr-3 text-sm text-on-surface uppercase tracking-wider focus:outline-none focus:ring-2 ${
+                  lookupError
+                    ? 'border-red-500 focus:ring-red-400/40'
+                    : 'border-outline-variant/35 focus:ring-primary/40'
+                }`}
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-3 bg-primary text-on-primary rounded-xl text-xs font-bold uppercase tracking-widest cursor-pointer shrink-0"
+              disabled={isLookingUp}
+              className="px-4 py-3 bg-primary text-on-primary rounded-xl text-xs font-bold uppercase tracking-widest cursor-pointer shrink-0 disabled:opacity-60 inline-flex items-center gap-1.5"
             >
-              Find
+              {isLookingUp ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+              <span>Find</span>
             </button>
           </div>
           {lookupError && (
@@ -300,65 +416,106 @@ export function TrackOrderPage() {
       </header>
 
       {/* Quick Switcher across orders */}
-      <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
-        <span className="text-xs uppercase tracking-widest text-on-surface-variant font-semibold shrink-0 mr-1">
-          Your Orders:
-        </span>
-        {orders.map((ord) => {
-          const isCurrent = activeOrder?.id === ord.id;
-          return (
-            <button
-              key={ord.id}
-              type="button"
-              onClick={() => navigate(`/track-order/${ord.id}`)}
-              className={`shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer tabular-nums ${
-                isCurrent
-                  ? 'bg-primary text-on-primary shadow-sm'
-                  : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high'
-              }`}
-            >
-              #{ord.id} · {ord.status}
-            </button>
-          );
-        })}
-      </div>
+      {orders.length > 0 && (
+        <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+          <span className="text-xs uppercase tracking-widest text-on-surface-variant font-semibold shrink-0 mr-1">
+            Your Orders:
+          </span>
+          {orders.map((ord) => {
+            const cleanOrdId = ord.id.replace(/^#/, '');
+            const isCurrent = activeOrder?.id.replace(/^#/, '') === cleanOrdId;
+            return (
+              <button
+                key={cleanOrdId}
+                type="button"
+                onClick={() => navigate(`/track-order/${cleanOrdId}`)}
+                className={`shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer tabular-nums ${
+                  isCurrent
+                    ? 'bg-primary text-on-primary shadow-sm'
+                    : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high'
+                }`}
+              >
+                #{cleanOrdId} · {ord.trackingLabel || ord.status}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      {activeOrder ? (
+      {loadingOrders && orders.length === 0 ? (
+        <div className="py-20 text-center bg-surface-container-lowest rounded-3xl card-shadow space-y-4">
+          <Loader2 className="w-8 h-8 text-primary mx-auto animate-spin" />
+          <p className="text-sm text-on-surface-variant">Loading your orders from our kitchen...</p>
+        </div>
+      ) : !activeOrder ? (
+        <div className="py-16 px-6 text-center bg-surface-container-lowest rounded-3xl card-shadow space-y-5">
+          <ShoppingBag className="w-10 h-10 text-primary mx-auto opacity-80" />
+          <div className="space-y-2">
+            <h2 className="font-serif text-2xl text-on-surface">No Active Orders Yet</h2>
+            <p className="text-sm text-on-surface-variant max-w-md mx-auto">
+              {ordersError
+                ? ordersError
+                : 'You have not placed an order under your Google email yet, or search a specific order ID above.'}
+            </p>
+          </div>
+          <Link
+            to="/shop"
+            className="inline-flex items-center gap-2 px-7 py-3.5 bg-primary text-on-primary rounded-xl font-semibold text-sm shadow-lg"
+          >
+            <span>Explore Signature Confections</span>
+            <ChevronRight className="w-4 h-4" />
+          </Link>
+        </div>
+      ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left: Live 5-Stage Progress Tracker + Completed Order Feedback */}
+          {/* Left: Live Progress Tracker + Completed Order Feedback */}
           <div className="lg:col-span-7 space-y-6">
             <div className="bg-surface-container-lowest rounded-3xl p-6 md:p-9 card-shadow space-y-8">
               <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-outline-variant/20">
                 <div>
                   <span className="text-xs uppercase tracking-widest text-on-surface-variant font-semibold">
-                    Order #{activeOrder.id}
+                    Order #{activeOrder.id.replace(/^#/, '')}
                   </span>
                   <h2 className="font-serif text-2xl md:text-3xl text-on-surface mt-1">
-                    {activeOrder.status}
+                    {activeOrder.trackingLabel || activeOrder.status}
                   </h2>
+                  {activeOrder.trackingDescription && (
+                    <p className="text-xs md:text-sm text-on-surface-variant mt-1">
+                      {activeOrder.trackingDescription}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {!isOrderCompleted ? (
+                  {isOrderRejected ? (
+                    <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-red-500/15 text-red-700 dark:text-red-300 text-xs font-bold uppercase tracking-widest">
+                      <AlertCircle className="w-3.5 h-3.5" />
+                      Rejected
+                    </span>
+                  ) : !isOrderCompleted ? (
                     <>
                       <button
                         type="button"
-                        onClick={() => dispatch(advanceOrderStage(activeOrder.id))}
-                        className="px-4 py-2.5 rounded-xl bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider hover:bg-primary hover:text-on-primary transition-colors cursor-pointer"
+                        onClick={() => handleRefreshStatus(false)}
+                        disabled={isRefreshing}
+                        className="px-4 py-2.5 rounded-xl bg-secondary-container text-on-secondary-container text-xs font-bold uppercase tracking-wider hover:bg-primary hover:text-on-primary transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60"
                       >
-                        Advance Stage
+                        <RefreshCw
+                          className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
+                        />
+                        <span>{isRefreshing ? 'Syncing...' : 'Refresh Status'}</span>
                       </button>
                       <button
                         type="button"
-                        onClick={() => setAutoProgress(!autoProgress)}
+                        onClick={() => setLiveAutoSync(!liveAutoSync)}
                         className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                          autoProgress
+                          liveAutoSync
                             ? 'bg-primary text-on-primary'
                             : 'bg-surface-container-low text-on-surface hover:bg-surface-container-high'
                         }`}
                       >
-                        <Play className="w-3.5 h-3.5" />
-                        <span>{autoProgress ? 'Live Sim On' : 'Auto-Track'}</span>
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>{liveAutoSync ? 'Live Sync On' : 'Auto-Sync'}</span>
                       </button>
                     </>
                   ) : (
@@ -382,67 +539,77 @@ export function TrackOrderPage() {
                 </div>
               </div>
 
+              {isOrderRejected && (
+                <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/25 flex items-start gap-3 text-sm text-red-700 dark:text-red-300">
+                  <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold">This order was declined or cancelled by the studio.</p>
+                    <p className="text-xs opacity-90 mt-0.5">
+                      Please place a new order or adjust your delivery schedule if needed.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {/* Vertical Artisanal Timeline */}
               <ol className="space-y-6">
-                {ORDER_TIMELINE_STEPS.map((step, idx) => {
-                  const isCompleted = idx < activeOrder.trackingStageIndex;
-                  const isCurrent = idx === activeOrder.trackingStageIndex;
-                  const Icon = stageIcons[idx];
-                  const timestamp = activeOrder.stageTimestamps[idx];
-
+                {timelineSteps.map((step, idx) => {
+                  const Icon = stageIcons[idx % stageIcons.length];
                   return (
-                    <li key={step.stage} className="flex gap-4 relative">
-                      {idx < ORDER_TIMELINE_STEPS.length - 1 && (
+                    <li key={step.id} className="flex gap-4 relative">
+                      {idx < timelineSteps.length - 1 && (
                         <span
                           aria-hidden="true"
                           className={`absolute left-5 top-11 bottom-[-22px] w-0.5 ${
-                            isCompleted ? 'bg-primary' : 'bg-outline-variant/30'
+                            step.completed ? 'bg-primary' : 'bg-outline-variant/30'
                           }`}
                         />
                       )}
 
                       <div
                         className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                          isCompleted || isCurrent
+                          step.completed || step.active
                             ? 'bg-primary text-on-primary shadow-md'
                             : 'bg-surface-container-low text-on-surface-variant'
                         }`}
                       >
-                        {isCompleted ? <Check className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
+                        {step.completed ? <Check className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
                       </div>
 
                       <div className="flex-1 pt-0.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h3
                             className={`font-serif text-lg ${
-                              isCurrent || isCompleted
+                              step.active || step.completed
                                 ? 'text-on-surface font-semibold'
                                 : 'text-on-surface-variant'
                             }`}
                           >
-                            {step.stage}
+                            {step.title}
                           </h3>
-                          {timestamp && (
+                          {step.timestamp && (
                             <span className="text-xs font-semibold text-primary tabular-nums">
-                              {timestamp}
+                              {step.timestamp}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs md:text-sm text-on-surface-variant mt-1 leading-relaxed">
-                          {step.description}
-                        </p>
+                        {step.description && (
+                          <p className="text-xs md:text-sm text-on-surface-variant mt-1 leading-relaxed">
+                            {step.description}
+                          </p>
+                        )}
                       </div>
                     </li>
                   );
                 })}
               </ol>
 
-              {!isOrderCompleted && (
+              {!isOrderCompleted && !isOrderRejected && (
                 <p className="text-xs text-on-surface-variant pt-4 border-t border-outline-variant/20 flex items-center gap-2">
                   <Star className="w-3.5 h-3.5 text-primary shrink-0" />
                   <span>
-                    Star rating and tasting feedback will appear here as soon as your order is
-                    delivered.
+                    Star rating and tasting feedback will appear here automatically once the kitchen
+                    marks your order as completed.
                   </span>
                 </p>
               )}
@@ -465,7 +632,7 @@ export function TrackOrderPage() {
                     </h2>
                     <p className="text-xs md:text-sm text-on-surface-variant mt-1">
                       Rate the craftsmanship, flavour balance, and chilled delivery of order #
-                      {activeOrder.id}.
+                      {activeOrder.id.replace(/^#/, '')}.
                     </p>
                   </div>
 
@@ -688,17 +855,25 @@ export function TrackOrderPage() {
                         <input
                           id="order-review-author"
                           type="text"
+                          maxLength={60}
                           value={authorName}
                           onChange={(e) => {
                             const val = e.target.value;
                             setAuthorName(val);
                             setFeedbackErrors((prev) => ({
                               ...prev,
-                              authorName: validateRequiredText(val, 'Your name', 2) || undefined,
+                              authorName: validatePersonName(val, 'Your name', 2) || undefined,
                             }));
                           }}
+                          onBlur={() =>
+                            setFeedbackErrors((prev) => ({
+                              ...prev,
+                              authorName:
+                                validatePersonName(authorName, 'Your name', 2) || undefined,
+                            }))
+                          }
                           aria-invalid={Boolean(feedbackErrors.authorName)}
-                          placeholder="e.g., Sonali Sharma"
+                          placeholder="Your name"
                           className={`w-full bg-surface-container-low border rounded-xl px-4 py-3 text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary ${
                             feedbackErrors.authorName
                               ? 'border-red-500'
@@ -731,6 +906,13 @@ export function TrackOrderPage() {
                               title: validateRequiredText(val, 'Review headline', 3) || undefined,
                             }));
                           }}
+                          onBlur={() =>
+                            setFeedbackErrors((prev) => ({
+                              ...prev,
+                              title:
+                                validateRequiredText(headline, 'Review headline', 3) || undefined,
+                            }))
+                          }
                           aria-invalid={Boolean(feedbackErrors.title)}
                           placeholder="e.g., Stunning floral finish"
                           maxLength={80}
@@ -773,6 +955,14 @@ export function TrackOrderPage() {
                               undefined,
                           }));
                         }}
+                        onBlur={() =>
+                          setFeedbackErrors((prev) => ({
+                            ...prev,
+                            comment:
+                              validateRequiredText(comment, 'Feedback & tasting notes', 12) ||
+                              undefined,
+                          }))
+                        }
                         aria-invalid={Boolean(feedbackErrors.comment)}
                         placeholder="Share how the cake tasted, how the floral styling looked, and how delivery went..."
                         className={`w-full bg-surface-container-low border rounded-xl px-4 py-3 text-sm text-on-surface placeholder:text-outline resize-none focus:outline-none focus:border-primary ${
@@ -821,6 +1011,16 @@ export function TrackOrderPage() {
                 </div>
                 <p className="font-semibold text-sm text-on-surface">{activeOrder.deliveryDate}</p>
                 <p className="text-xs text-on-surface-variant">{activeOrder.deliveryWindow}</p>
+                {activeOrder.deliveryVenue && (
+                  <p className="text-xs text-on-surface-variant">
+                    Venue: {activeOrder.deliveryVenue}
+                  </p>
+                )}
+                {activeOrder.specialInstructions && (
+                  <p className="text-xs text-on-surface-variant italic pt-1">
+                    &ldquo;{activeOrder.specialInstructions}&rdquo;
+                  </p>
+                )}
                 {activeOrder.courierName && (
                   <p className="text-xs text-primary font-medium pt-1">
                     Courier: {activeOrder.courierName}
@@ -888,14 +1088,24 @@ export function TrackOrderPage() {
                   ${activeOrder.total.toFixed(2)}
                 </span>
               </div>
-              <p className="text-xs text-on-surface-variant pt-1">
-                Payment:{' '}
-                {activeOrder.paymentMethod === 'cod'
-                  ? 'Cash on Delivery'
-                  : activeOrder.paymentMethod === 'apple_pay'
-                  ? 'Apple Pay'
-                  : 'Credit / Debit Card'}
-              </p>
+              <div className="pt-2 space-y-1">
+                <p className="text-xs text-on-surface-variant">
+                  Payment Method:{' '}
+                  <span className="font-semibold text-on-surface">
+                    {activeOrder.paymentMethod === 'cod'
+                      ? 'Cash on Delivery'
+                      : activeOrder.paymentMethod === 'apple_pay'
+                        ? 'Apple Pay'
+                        : 'Credit / Debit Card'}
+                  </span>
+                </p>
+                {activeOrder.paymentStatus && (
+                  <p className="text-xs text-on-surface-variant">
+                    Payment Status:{' '}
+                    <span className="font-semibold text-primary">{activeOrder.paymentStatus}</span>
+                  </p>
+                )}
+              </div>
             </div>
 
             <div className="flex flex-col gap-3 pt-2">
@@ -916,7 +1126,7 @@ export function TrackOrderPage() {
             </div>
           </aside>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }

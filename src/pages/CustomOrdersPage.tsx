@@ -1,14 +1,16 @@
-import { CheckCircle2, Sparkles } from 'lucide-react';
-import { FormEvent, useState } from 'react';
+import { CheckCircle2, Loader2, Sparkles } from 'lucide-react';
+import { FormEvent, useEffect, useState } from 'react';
 import { ArtisanImage } from '../components/ArtisanImage';
-import { IMAGES } from '../data/catalog';
 import { useAppDispatch, useAppSelector } from '../store';
-import { submitCommission } from '../store/accountSlice';
+import { submitCommissionInquiry } from '../store/accountSlice';
 import { showToast } from '../store/uiSlice';
-import { validateDateMinDays, validateMobileDigits, validateRequiredText } from '../utils/validation';
-
-const PALETTES = ['Blush Peony & Ivory', 'Midnight Cocoa & Gold Leaf', 'Dusty Sage & Lavender', 'Wild Berry Botanical'];
-const FLAVOURS = ['Rose & Pistachio', 'Wild Berry Elderflower', '70% Valrhona Truffle', 'Sicilian Lemon Curd'];
+import {
+  extractPhoneSubscriberDigits,
+  getMinDateString,
+  validateDateMinDays,
+  validateMobileDigits,
+  validateRequiredText,
+} from '../utils/validation';
 
 interface CommissionErrors {
   eventDate?: string | null;
@@ -20,24 +22,59 @@ export function CustomOrdersPage() {
   const dispatch = useAppDispatch();
   const commissions = useAppSelector((s) => s.account.commissions);
   const profilePhone = useAppSelector((s) => s.account.profile.phone);
+  const config = useAppSelector((s) => s.account.config);
+  const products = useAppSelector((s) => s.catalog.products);
 
-  const [eventType, setEventType] = useState('Wedding Celebration');
+  const eventTypes = config?.commissionOptions?.eventTypes || [
+    'Wedding Celebration',
+    'Milestone Birthday',
+    'Editorial & Brand Gala',
+    'Intimate Anniversary',
+  ];
+  const palettes = config?.commissionOptions?.palettes || [
+    'Blush Peony & Ivory',
+    'Midnight Cocoa & Gold Leaf',
+    'Dusty Sage & Lavender',
+    'Wild Berry Botanical',
+  ];
+  const flavours = config?.commissionOptions?.flavours || [];
+
+  const designerShowcase =
+    products.find((p) => p.category === 'Designer' || p.tags.includes('Designer')) ||
+    products[0];
+
+  const [eventType, setEventType] = useState(eventTypes[0]);
   const [tiers, setTiers] = useState(3);
   const [guests, setGuests] = useState(60);
-  const [palette, setPalette] = useState(PALETTES[0]);
-  const [flavour, setFlavour] = useState(FLAVOURS[0]);
+  const [palette, setPalette] = useState(palettes[0]);
+  const [flavour, setFlavour] = useState(flavours[0] || '');
   const [eventDate, setEventDate] = useState(
     new Date(Date.now() + 21 * 86400000).toISOString().split('T')[0]
   );
   const [contactPhone, setContactPhone] = useState(profilePhone || '');
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<CommissionErrors>({});
+  const [submitting, setSubmitting] = useState(false);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!contactPhone && profilePhone) {
+      setContactPhone(profilePhone);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profilePhone]);
+
+  useEffect(() => {
+    if (!flavour && flavours.length > 0) {
+      setFlavour(flavours[0]);
+    }
+  }, [flavour, flavours]);
 
   const estimatedTotal = Math.round(140 + tiers * 75 + guests * 2.5);
 
-  const handleCommissionSubmit = (e: FormEvent) => {
+  const handleCommissionSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     const nextErrors: CommissionErrors = {
       eventDate: validateDateMinDays(eventDate, 7, 'Celebration date'),
       contactPhone: validateMobileDigits(contactPhone),
@@ -49,25 +86,33 @@ export function CustomOrdersPage() {
       return;
     }
 
-    const id = `COM-${Math.floor(400 + Math.random() * 599)}`;
-    dispatch(
-      submitCommission({
-        id,
-        eventType,
-        tiers,
-        guests,
-        palette,
-        flavour,
-        eventDate,
-        estimatedTotal,
-        notes: notes.trim(),
-        submittedAt: new Date().toLocaleDateString(),
-      })
-    );
-    setSubmittedId(id);
-    setNotes('');
-    setErrors({});
-    dispatch(showToast({ message: `Commission inquiry #${id} received.` }));
+    setSubmitting(true);
+    try {
+      const created = await dispatch(
+        submitCommissionInquiry({
+          eventType,
+          tiers,
+          guests,
+          palette,
+          flavour: flavour || 'Chef Signature Pairing',
+          eventDate,
+          contactPhone: contactPhone.trim(),
+          notes: notes.trim(),
+        })
+      ).unwrap();
+      setSubmittedId(created.id);
+      setNotes('');
+      setErrors({});
+      dispatch(showToast({ message: `Commission inquiry #${created.id} received.` }));
+    } catch (err) {
+      dispatch(
+        showToast({
+          message: typeof err === 'string' ? err : 'Unable to submit commission inquiry.',
+        })
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -88,8 +133,9 @@ export function CustomOrdersPage() {
 
           <div className="rounded-3xl overflow-hidden aspect-[4/5] bg-surface-container-low editorial-shadow">
             <ArtisanImage
-              src={IMAGES.designerCakes}
-              alt="Custom tiered designer wedding cake"
+              src={designerShowcase?.image || ''}
+              alt={designerShowcase?.name || 'Custom tiered designer wedding cake'}
+              fallbackTitle="Sculptural Designer Cake"
               className="w-full h-full object-cover"
             />
           </div>
@@ -145,19 +191,21 @@ export function CustomOrdersPage() {
                     onChange={(e) => setEventType(e.target.value)}
                     className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl p-3.5 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/40"
                   >
-                    <option>Wedding Celebration</option>
-                    <option>Milestone Birthday</option>
-                    <option>Editorial &amp; Brand Gala</option>
-                    <option>Intimate Anniversary</option>
+                    {eventTypes.map((evt) => (
+                      <option key={evt} value={evt}>
+                        {evt}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
                 <div className="space-y-2">
                   <label className="text-xs uppercase tracking-widest text-on-surface-variant font-semibold">
-                    Celebration Date (7+ days notice)
+                    Celebration Date (7+ days notice) *
                   </label>
                   <input
                     type="date"
+                    min={getMinDateString(7)}
                     value={eventDate}
                     onChange={(e) => {
                       setEventDate(e.target.value);
@@ -166,6 +214,12 @@ export function CustomOrdersPage() {
                         eventDate: validateDateMinDays(e.target.value, 7, 'Celebration date'),
                       }));
                     }}
+                    onBlur={() =>
+                      setErrors((prev) => ({
+                        ...prev,
+                        eventDate: validateDateMinDays(eventDate, 7, 'Celebration date'),
+                      }))
+                    }
                     aria-invalid={Boolean(errors.eventDate)}
                     className={`w-full bg-surface-container-low border rounded-xl p-3.5 text-sm text-on-surface ${
                       errors.eventDate ? 'border-red-500' : 'border-outline-variant/30'
@@ -178,20 +232,40 @@ export function CustomOrdersPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs uppercase tracking-widest text-on-surface-variant font-semibold">
-                  Consultation Mobile Number
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs uppercase tracking-widest text-on-surface-variant font-semibold">
+                    10-Digit Consultation Mobile Number *
+                  </label>
+                  <span
+                    className={`text-[11px] font-semibold tabular-nums ${
+                      extractPhoneSubscriberDigits(contactPhone, true).length === 10
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-on-surface-variant'
+                    }`}
+                  >
+                    {extractPhoneSubscriberDigits(contactPhone, true).length}/10 digits
+                  </span>
+                </div>
                 <input
                   type="tel"
+                  inputMode="tel"
+                  maxLength={20}
                   value={contactPhone}
                   onChange={(e) => {
-                    setContactPhone(e.target.value);
+                    const sanitized = e.target.value.replace(/[^\d+\s()-]/g, '');
+                    setContactPhone(sanitized);
                     setErrors((prev) => ({
                       ...prev,
-                      contactPhone: validateMobileDigits(e.target.value),
+                      contactPhone: validateMobileDigits(sanitized),
                     }));
                   }}
-                  placeholder="+1 987 654 3210"
+                  onBlur={() =>
+                    setErrors((prev) => ({
+                      ...prev,
+                      contactPhone: validateMobileDigits(contactPhone),
+                    }))
+                  }
+                  placeholder="10-digit mobile number"
                   aria-invalid={Boolean(errors.contactPhone)}
                   className={`w-full bg-surface-container-low border rounded-xl p-3.5 text-sm text-on-surface tabular-nums ${
                     errors.contactPhone ? 'border-red-500' : 'border-outline-variant/30'
@@ -248,7 +322,7 @@ export function CustomOrdersPage() {
                   Botanical Color Palette
                 </span>
                 <div className="flex flex-wrap gap-2.5">
-                  {PALETTES.map((p) => (
+                  {palettes.map((p) => (
                     <button
                       key={p}
                       type="button"
@@ -265,34 +339,42 @@ export function CustomOrdersPage() {
                 </div>
               </div>
 
-              <div className="space-y-2.5">
-                <span className="text-xs uppercase tracking-widest text-on-surface-variant font-semibold block">
-                  Signature Flavour Pairing
-                </span>
-                <div className="flex flex-wrap gap-2.5">
-                  {FLAVOURS.map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => setFlavour(f)}
-                      className={`px-4 py-2 rounded-full text-xs font-medium border transition-all cursor-pointer ${
-                        flavour === f
-                          ? 'bg-secondary-container text-on-secondary-container border-primary font-semibold'
-                          : 'border-outline-variant/40 text-on-surface hover:border-primary'
-                      }`}
-                    >
-                      {f}
-                    </button>
-                  ))}
+              {flavours.length > 0 && (
+                <div className="space-y-2.5">
+                  <span className="text-xs uppercase tracking-widest text-on-surface-variant font-semibold block">
+                    Signature Flavour Pairing
+                  </span>
+                  <div className="flex flex-wrap gap-2.5">
+                    {flavours.map((f) => (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => setFlavour(f)}
+                        className={`px-4 py-2 rounded-full text-xs font-medium border transition-all cursor-pointer ${
+                          flavour === f
+                            ? 'bg-secondary-container text-on-secondary-container border-primary font-semibold'
+                            : 'border-outline-variant/40 text-on-surface hover:border-primary'
+                        }`}
+                      >
+                        {f}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="space-y-2">
-                <label className="text-xs uppercase tracking-widest text-on-surface-variant font-semibold block">
-                  Vision &amp; Floral Notes
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs uppercase tracking-widest text-on-surface-variant font-semibold block">
+                    Vision &amp; Floral Notes *
+                  </label>
+                  <span className="text-[11px] text-on-surface-variant tabular-nums">
+                    {notes.length}/500
+                  </span>
+                </div>
                 <textarea
                   rows={3}
+                  maxLength={500}
                   value={notes}
                   onChange={(e) => {
                     setNotes(e.target.value);
@@ -301,6 +383,12 @@ export function CustomOrdersPage() {
                       notes: validateRequiredText(e.target.value, 'Vision & floral notes', 10),
                     }));
                   }}
+                  onBlur={() =>
+                    setErrors((prev) => ({
+                      ...prev,
+                      notes: validateRequiredText(notes, 'Vision & floral notes', 10),
+                    }))
+                  }
                   placeholder="Share inspiration, venue florals, or dietary requests..."
                   aria-invalid={Boolean(errors.notes)}
                   className={`w-full bg-surface-container-low border rounded-xl p-4 text-sm text-on-surface placeholder:text-outline resize-none focus:outline-none focus:ring-2 ${

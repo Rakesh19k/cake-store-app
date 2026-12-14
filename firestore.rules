@@ -1,0 +1,188 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny all paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalInt(data, field) {
+      return !(field in data) || (data[field] is int && data[field] >= 0);
+    }
+
+    function isValidOptionalNumber(data, field) {
+      return !(field in data) || ((data[field] is int || data[field] is float) && data[field] >= 0);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'crumbsBalance', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'email', 'name', 'initials', 'avatar', 'phone', 'address', 'city', 'postalCode',
+          'customerId', 'tier', 'crumbsBalance', 'totalOrders', 'lifetimeSpend', 'lastOrderDate',
+          'favoriteItem', 'memberSince', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid.size() <= 128
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 100
+        && data.email == request.auth.token.email
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 80
+        && data.crumbsBalance is int
+        && data.crumbsBalance >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && isValidOptionalString(data, 'initials', 6)
+        && isValidOptionalString(data, 'avatar', 500)
+        && isValidOptionalString(data, 'phone', 20)
+        && isValidOptionalString(data, 'address', 160)
+        && isValidOptionalString(data, 'city', 60)
+        && isValidOptionalString(data, 'postalCode', 10)
+        && isValidOptionalString(data, 'customerId', 64)
+        && isValidOptionalString(data, 'tier', 40)
+        && isValidOptionalInt(data, 'totalOrders')
+        && isValidOptionalNumber(data, 'lifetimeSpend')
+        && isValidOptionalString(data, 'lastOrderDate', 40)
+        && isValidOptionalString(data, 'favoriteItem', 80)
+        && isValidOptionalString(data, 'memberSince', 40);
+    }
+
+    function isValidUserOrderRef(data, orderId) {
+      return data.keys().hasAll([
+          'orderId', 'ownerUid', 'orderNumber', 'customerEmail', 'title', 'total', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'ownerUid', 'orderNumber', 'customerEmail', 'customerPhone',
+          'title', 'total', 'status', 'paymentStatus', 'deliveryDate', 'createdAt'
+        ])
+        && data.orderId is string
+        && isValidId(data.orderId)
+        && data.orderId == orderId
+        && data.ownerUid is string
+        && data.ownerUid == request.auth.uid
+        && data.orderNumber is string
+        && data.orderNumber.size() >= 1
+        && data.orderNumber.size() <= 64
+        && data.customerEmail is string
+        && data.customerEmail.size() >= 3
+        && data.customerEmail.size() <= 100
+        && data.customerEmail == request.auth.token.email
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 140
+        && (data.total is int || data.total is float)
+        && data.total >= 0
+        && data.status is string
+        && data.status.size() >= 1
+        && data.status.size() <= 40
+        && data.createdAt is timestamp
+        && isValidOptionalString(data, 'customerPhone', 20)
+        && isValidOptionalString(data, 'paymentStatus', 80)
+        && isValidOptionalString(data, 'deliveryDate', 80);
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isEmailVerified() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isEmailVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isEmailVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'initials', 'avatar', 'phone', 'address', 'city', 'postalCode',
+            'customerId', 'tier', 'crumbsBalance', 'totalOrders', 'lifetimeSpend',
+            'lastOrderDate', 'favoriteItem', 'memberSince', 'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+
+      match /orders/{orderId} {
+        allow get: if isSignedIn()
+          && isEmailVerified()
+          && isValidId(userId)
+          && isValidId(orderId)
+          && isOwner(userId);
+
+        allow list: if isSignedIn()
+          && isEmailVerified()
+          && isValidId(userId)
+          && isOwner(userId)
+          && existing().ownerUid == request.auth.uid;
+
+        allow create: if isSignedIn()
+          && isEmailVerified()
+          && isValidId(userId)
+          && isValidId(orderId)
+          && isOwner(userId)
+          && isValidUserOrderRef(incoming(), orderId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isSignedIn()
+          && isEmailVerified()
+          && isValidId(userId)
+          && isValidId(orderId)
+          && isOwner(userId)
+          && isValidUserOrderRef(incoming(), orderId)
+          && incoming().orderId == existing().orderId
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().customerEmail == existing().customerEmail
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'paymentStatus', 'deliveryDate', 'customerPhone'
+          ]);
+
+        allow delete: if false;
+      }
+    }
+  }
+}

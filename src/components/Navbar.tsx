@@ -18,7 +18,9 @@ export function Navbar() {
 
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
-    dispatch(setSearchQuery(localQuery));
+    const cleaned = localQuery.trim();
+    setLocalQuery(cleaned);
+    dispatch(setSearchQuery(cleaned));
     dispatch(setActiveCategory('All'));
     dispatch(setSearchOpen(false));
     navigate('/shop');
@@ -105,23 +107,25 @@ export function Navbar() {
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={() => dispatch(setCartOpen(true))}
-              aria-label={`Open shopping bag (${totalCount} items)`}
-              className="relative min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface liquid-glass-btn transition-colors cursor-pointer"
-            >
-              <ShoppingBag className="w-4.5 h-4.5" />
-              {totalCount > 0 && (
-                <span className="absolute top-1 right-1 bg-primary text-on-primary text-[10px] min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-full font-bold tabular-nums shadow-sm">
-                  {totalCount}
-                </span>
-              )}
-            </button>
+            {isAuthenticated && (
+              <button
+                type="button"
+                onClick={() => dispatch(setCartOpen(true))}
+                aria-label={`Open shopping bag (${totalCount} items)`}
+                className="relative min-h-[40px] min-w-[40px] flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface liquid-glass-btn transition-colors cursor-pointer"
+              >
+                <ShoppingBag className="w-4.5 h-4.5" />
+                {totalCount > 0 && (
+                  <span className="absolute top-1 right-1 bg-primary text-on-primary text-[10px] min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-full font-bold tabular-nums shadow-sm">
+                    {totalCount}
+                  </span>
+                )}
+              </button>
+            )}
 
             <Link
               to={isAuthenticated ? '/account' : '/login'}
-              aria-label={isAuthenticated ? 'Account profile' : 'Sign in with mobile'}
+              aria-label={isAuthenticated ? 'Account profile' : 'Sign in with Google'}
               className="hidden sm:inline-flex items-center justify-center gap-1.5 h-10 px-4 ml-1 rounded-full bg-on-surface text-surface font-semibold text-xs tracking-wide shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_12px_rgba(0,0,0,0.16)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_14px_rgba(0,0,0,0.4)] hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               <User className="w-3.5 h-3.5" />

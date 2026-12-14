@@ -18,7 +18,7 @@ import { useAppDispatch, useAppSelector } from '../store';
 import { addToCart } from '../store/cartSlice';
 import { setActiveCategory, toggleWishlist } from '../store/catalogSlice';
 import { setCartOpen, showToast } from '../store/uiSlice';
-import { validateDateMinDays } from '../utils/validation';
+import { getMinDateString, validateDateMinDays } from '../utils/validation';
 
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -26,6 +26,7 @@ export function ProductDetailPage() {
   const navigate = useNavigate();
 
   const products = useAppSelector((s) => s.catalog.products);
+  const loadingProducts = useAppSelector((s) => s.catalog.loading);
   const allReviews = useAppSelector((s) => s.catalog.reviews);
   const wishlistIds = useAppSelector((s) => s.catalog.wishlistIds);
   const isAuthenticated = useAppSelector((s) => s.account.auth.isAuthenticated);
@@ -33,8 +34,8 @@ export function ProductDetailPage() {
   const product = products.find((p) => p.slug === slug) || products[0];
 
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
-  const [selectedFlavour, setSelectedFlavour] = useState(product.flavours[0]);
-  const [selectedSizeId, setSelectedSizeId] = useState(product.sizes[0].id);
+  const [selectedFlavour, setSelectedFlavour] = useState(product?.flavours[0] || 'Signature');
+  const [selectedSizeId, setSelectedSizeId] = useState(product?.sizes[0]?.id || 'standard');
   const [customMessage, setCustomMessage] = useState('');
   const [pickupDate, setPickupDate] = useState('');
   const [pickupDateError, setPickupDateError] = useState<string | null>(null);
@@ -42,20 +43,26 @@ export function ProductDetailPage() {
   const [reviewSort, setReviewSort] = useState<'newest' | 'highest'>('newest');
 
   useEffect(() => {
+    if (!product) return;
     setSelectedImageIdx(0);
-    setSelectedFlavour(product.flavours[0]);
-    setSelectedSizeId(product.sizes[0].id);
+    setSelectedFlavour(product.flavours[0] || 'Signature');
+    setSelectedSizeId(product.sizes[0]?.id || 'standard');
     setCustomMessage('');
     setPickupDateError(null);
   }, [product]);
 
+  const productId = product?.id || '';
+  const productReviewCount = product?.reviewCount || 0;
+  const productRating = product?.rating || 0;
+
   const productReviews = useMemo(() => {
-    const filtered = allReviews.filter((r) => r.productId === product.id);
+    if (!productId) return [];
+    const filtered = allReviews.filter((r) => r.productId === productId);
     if (reviewSort === 'highest') {
       return [...filtered].sort((a, b) => b.rating - a.rating);
     }
     return filtered;
-  }, [allReviews, product.id, reviewSort]);
+  }, [allReviews, productId, reviewSort]);
 
   const starDistribution = useMemo(() => {
     const counts: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
@@ -65,10 +72,10 @@ export function ProductDetailPage() {
     });
 
     const listedCount = productReviews.length;
-    const baselineRemaining = Math.max(0, product.reviewCount - listedCount);
+    const baselineRemaining = Math.max(0, productReviewCount - listedCount);
     if (baselineRemaining > 0) {
-      const fiveShare = product.rating >= 4.9 ? 0.88 : product.rating >= 4.7 ? 0.78 : 0.68;
-      const fourShare = product.rating >= 4.9 ? 0.1 : 0.18;
+      const fiveShare = productRating >= 4.9 ? 0.88 : productRating >= 4.7 ? 0.78 : 0.68;
+      const fourShare = productRating >= 4.9 ? 0.1 : 0.18;
       const fiveCount = Math.round(baselineRemaining * fiveShare);
       const fourCount = Math.round(baselineRemaining * fourShare);
       const threeCount = Math.max(0, baselineRemaining - fiveCount - fourCount);
@@ -83,13 +90,55 @@ export function ProductDetailPage() {
       count: counts[stars],
       percentage: Math.round((counts[stars] / total) * 100),
     }));
-  }, [productReviews, product.reviewCount, product.rating]);
+  }, [productReviews, productReviewCount, productRating]);
+
+  if (!product) {
+    return (
+      <div className="max-w-4xl mx-auto px-5 py-20 text-center space-y-5">
+        {loadingProducts ? (
+          <div className="space-y-4 animate-pulse">
+            <div className="h-80 rounded-3xl bg-surface-container-low" />
+            <div className="h-8 w-1/2 mx-auto rounded-xl bg-surface-container-low" />
+          </div>
+        ) : (
+          <div className="bg-surface-container-lowest rounded-3xl p-10 card-shadow space-y-4">
+            <h1 className="font-serif text-3xl text-on-surface">Confection Not Found</h1>
+            <p className="text-sm text-on-surface-variant">
+              This creation may have moved or is not currently listed in the live kitchen menu.
+            </p>
+            <Link
+              to="/shop"
+              className="inline-block px-6 py-3 bg-primary text-on-primary rounded-xl text-sm font-semibold"
+            >
+              Return to Collection
+            </Link>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   const selectedSize = product.sizes.find((s) => s.id === selectedSizeId) || product.sizes[0];
+  const resolvedSizeLabel = selectedSize.rawLabel || selectedSize.label;
   const computedPrice = product.price + selectedSize.priceDelta;
   const isWished = wishlistIds.includes(product.id);
+  const isOutOfStock = product.inStock === false || product.stockStatus === 'out_of_stock';
+  const isLowStock = !isOutOfStock && product.stockStatus === 'low_stock';
 
   const handleAddToBag = () => {
+    if (!isAuthenticated) {
+      dispatch(
+        showToast({
+          message: 'Please sign in with Google to add items to your bag.',
+        })
+      );
+      navigate(`/login?redirect=${encodeURIComponent(`/product/${product.slug}`)}`);
+      return;
+    }
+    if (isOutOfStock) {
+      dispatch(showToast({ message: `${product.name} is currently sold out.` }));
+      return;
+    }
     dispatch(
       addToCart({
         productId: product.id,
@@ -97,7 +146,7 @@ export function ProductDetailPage() {
         subtitle: product.subtitle,
         image: product.image,
         flavour: selectedFlavour,
-        sizeLabel: selectedSize.label,
+        sizeLabel: resolvedSizeLabel,
         servings: selectedSize.servings,
         unitPrice: computedPrice,
         quantity: 1,
@@ -109,6 +158,19 @@ export function ProductDetailPage() {
   };
 
   const proceedWithProductCheckout = () => {
+    if (!isAuthenticated) {
+      dispatch(
+        showToast({
+          message: 'Please sign in with Google to place an order.',
+        })
+      );
+      navigate(`/login?redirect=${encodeURIComponent(`/product/${product.slug}`)}`);
+      return;
+    }
+    if (isOutOfStock) {
+      dispatch(showToast({ message: `${product.name} is currently sold out.` }));
+      return;
+    }
     dispatch(
       addToCart({
         productId: product.id,
@@ -116,24 +178,13 @@ export function ProductDetailPage() {
         subtitle: product.subtitle,
         image: product.image,
         flavour: selectedFlavour,
-        sizeLabel: selectedSize.label,
+        sizeLabel: resolvedSizeLabel,
         servings: selectedSize.servings,
         unitPrice: computedPrice,
         quantity: 1,
         customMessage: customMessage.trim() || undefined,
       })
     );
-
-    if (!isAuthenticated) {
-      dispatch(
-        showToast({
-          message: `Please sign in to checkout. ${product.name} has been added to your bag.`,
-        })
-      );
-      navigate('/login?redirect=/bag');
-      return;
-    }
-
     navigate('/checkout');
   };
 
@@ -245,6 +296,16 @@ export function ProductDetailPage() {
                 {product.originalPrice && (
                   <span className="text-on-surface-variant line-through text-base tabular-nums">
                     ${(product.originalPrice + selectedSize.priceDelta).toFixed(2)}
+                  </span>
+                )}
+                {isOutOfStock && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-700 dark:text-red-300 text-[11px] font-bold uppercase tracking-wider">
+                    Sold Out
+                  </span>
+                )}
+                {isLowStock && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+                    {typeof product.stock === 'number' ? `Only ${product.stock} left` : 'Low Stock'}
                   </span>
                 )}
               </div>
@@ -366,11 +427,15 @@ export function ProductDetailPage() {
               <input
                 id="pickup-date"
                 type="date"
+                min={getMinDateString(2)}
                 value={pickupDate}
                 onChange={(e) => {
                   setPickupDate(e.target.value);
                   setPickupDateError(validateDateMinDays(e.target.value, 2, 'Pickup date'));
                 }}
+                onBlur={() =>
+                  setPickupDateError(validateDateMinDays(pickupDate, 2, 'Pickup date'))
+                }
                 aria-invalid={Boolean(pickupDateError)}
                 className={`w-full bg-surface-container-lowest border rounded-xl px-4 py-2.5 text-sm text-on-surface ${
                   pickupDateError ? 'border-red-500' : 'border-outline-variant/40'
@@ -388,25 +453,30 @@ export function ProductDetailPage() {
           <div className="flex flex-col gap-3 pt-2">
             <button
               type="button"
+              disabled={isOutOfStock}
               onClick={proceedWithProductCheckout}
-              className="w-full py-4 px-6 bg-primary text-on-primary rounded-xl font-bold tracking-wide shadow-lg hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer tabular-nums"
+              className="w-full py-4 px-6 bg-primary text-on-primary rounded-xl font-bold tracking-wide shadow-lg hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer tabular-nums disabled:opacity-45 disabled:cursor-not-allowed"
             >
-              Order &amp; Checkout — ${computedPrice.toFixed(2)}
+              {isOutOfStock
+                ? 'Currently Sold Out'
+                : `Order & Checkout — $${computedPrice.toFixed(2)}`}
             </button>
 
             <div className="flex gap-3">
               <button
                 type="button"
+                disabled={isOutOfStock}
                 onClick={handleAddToBag}
-                className="flex-1 py-3.5 px-4 border border-primary text-primary rounded-xl font-semibold text-sm hover:bg-surface-container-low transition-colors cursor-pointer"
+                className="flex-1 py-3.5 px-4 border border-primary text-primary rounded-xl font-semibold text-sm hover:bg-surface-container-low transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 Add to Bag
               </button>
 
               <button
                 type="button"
+                disabled={isOutOfStock}
                 onClick={handleSchedulePickup}
-                className="flex-1 py-3.5 px-4 bg-secondary-container text-on-secondary-container rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity cursor-pointer"
+                className="flex-1 py-3.5 px-4 bg-secondary-container text-on-secondary-container rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <Calendar className="w-4 h-4" />
                 <span>{showPickupPanel ? 'Confirm & Checkout' : 'Schedule Pickup'}</span>
